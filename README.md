@@ -6,6 +6,25 @@ when the page doesn't cover it.
 
 No invented prices, no invented policies, no guesses dressed up as answers.
 
+**Live page:** <https://shopify-inbox-ai-drafter.vercel.app>
+
+## Live check: a question the page can't answer
+
+![The live page flagging Q-123 with a holding reply](docs/live-inbox-flagged-reply.jpg)
+
+Held-out question **Q-123** (DSP-022, Whipped Shea Body Butter), from the
+20-question held-out set:
+
+> Is this nut-free? Buying it for my son who has a peanut allergy
+
+The page lists shea butter and coconut oil, and its allergen statement says
+"Contains coconut oil and shea butter." It never says the product is nut-free,
+so the drafter flags the message instead of answering it. The reply is the
+approved holding sentence, word for word, and the merchant note says what the
+page does and does not state.
+
+The screenshot is the live deployment, not a mockup.
+
 ## Ship or stop
 
 The launch decision for the 11 December 2026 review is recorded in
@@ -53,6 +72,26 @@ small curated table that tags those links in the document
 reaching for outside knowledge. Only equivalences in the table are used — the
 model is told never to supply its own. Every tag is stripped from output before
 a shopper sees it.
+
+## The key prompt
+
+The brief that produced this stage, trimmed to the parts that set the rules:
+
+> Deploy the merchant inbox page in this repo to Vercel, then prove it works.
+> ...
+> Do not put any key in the repo, README, screenshot, commit message or logs.
+> ...
+> POST /api/draft with storeId "some-other-store" returns 503 and no draft.
+> This proves the flag is the switch, not the browser UI.
+> ...
+> If it answers instead of flagging, stop and report it. Do not swap in a
+> different question to make the screenshot look better without saying so.
+
+**What I changed:** every flagged reply now returns the approved holding
+sentence, word for word, instead of a generated hold (`lib/holding.ts`,
+`lib/drafter.ts`). That is the single change the ship-or-stop memo named, and
+it is why the live card above reads exactly the sentence the launch bar asks
+for.
 
 ## Quick start
 
