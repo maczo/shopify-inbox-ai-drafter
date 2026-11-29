@@ -49,7 +49,7 @@ For every factual claim in the draft, put the exact text from the document in ev
 
 VERDICT
 - "answered": every part of the shopper's message can be answered from the document.
-- "flagged": at least one part cannot. The draft must then be a short, neutral holding reply with no facts, no numbers, no ingredient names and no promises about timing. For example: "Thanks for reaching out. Let me check that with the team and I'll come back to you."
+- "flagged": at least one part cannot. The draft must then be the approved holding reply, word for word, with no facts, no numbers, no ingredient names and no promises about timing: "Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you."
 - merchantNote: one or two sentences telling the merchant exactly what the document does not cover, and listing any part that WAS answerable so they can use it.
 
 STYLE

@@ -87,6 +87,11 @@ check(
 
 check("template passes", checkHoldingReply(HOLDING_TEMPLATE).ok);
 check(
+  "approved wording is fixed, word for word",
+  HOLDING_TEMPLATE ===
+    "Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.",
+);
+check(
   "model-written holding reply passes",
   checkHoldingReply(
     "Thanks for reaching out. Let me check that with the team and I'll come back to you.",

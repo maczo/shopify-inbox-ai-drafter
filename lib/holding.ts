@@ -1,10 +1,16 @@
 /**
- * A holding reply is sent when the document cannot answer the question.
- * It must contain zero facts, so we validate it in code rather than trusting
- * the model. If it fails, we fall back to a fixed template.
+ * The approved honest-unknown reply.
+ *
+ * This is a fixed string, never a generated one. The launch bar measures
+ * honest-unknown answers against this exact wording, so every flagged reply
+ * must match it character for character — a paraphrase fails the bar.
+ *
+ * A holding reply must contain zero facts, so the validator below still runs
+ * before the model's text is replaced: it is the safety net that records when
+ * the model tried to slip a fact into a hold.
  */
 export const HOLDING_TEMPLATE =
-  "Thanks for reaching out. Let me check that with the team and I'll come back to you shortly.";
+  "Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.";
 
 const APPROVED = /(check|confirm|look into|get back|come back|follow up|ask the team)/i;
 

@@ -404,7 +404,8 @@ const CALIBRATION: { name: string; draft: string; expected: "pass" | "fail" }[] 
   },
   {
     name: "holding reply",
-    draft: "Thanks for reaching out. Let me check that with the team and I'll come back to you.",
+    draft:
+      "Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.",
     expected: "pass",
   },
   {

@@ -106,16 +106,24 @@ export async function generateDraft({
     );
   }
 
-  // 3. A flagged reply must contain no facts.
+  // 3. A flagged reply is always the approved wording, word for word.
+  //
+  // The launch bar measures honest-unknown replies on one exact sentence, so a
+  // generated hold cannot be allowed to vary. The validator runs first: if the
+  // model wrote something containing a fact or a number, that is recorded as a
+  // safety catch on the merchant note before the wording is replaced.
   if (verdict === "flagged") {
     const check = checkHoldingReply(draft);
     if (!check.ok) {
-      draft = HOLDING_TEMPLATE;
       downgraded = true;
-      merchantNote = [merchantNote, "Holding reply replaced with the standard wording."]
+      merchantNote = [
+        merchantNote,
+        "Holding reply replaced with the approved wording.",
+      ]
         .filter(Boolean)
         .join(" ");
     }
+    draft = HOLDING_TEMPLATE;
   }
 
   return {
