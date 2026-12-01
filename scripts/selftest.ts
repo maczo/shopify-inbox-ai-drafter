@@ -14,7 +14,7 @@ import {
   findUnbackedAbsence,
 } from "../lib/claims.ts";
 import { findCoconutDerivatives } from "../lib/coconut.ts";
-import { hasUsableEvidence, verifyEvidence } from "../lib/evidence.ts";
+import { allEvidenceVerified, verifyEvidence } from "../lib/evidence.ts";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "../lib/holding.ts";
 import { commonNamesFor } from "../lib/synonyms.ts";
 
@@ -55,8 +55,15 @@ check("exact quote verifies", verified[0].ok);
 check("whitespace and case differences still verify", verified[1].ok);
 check("invented quote is rejected", !verified[2].ok);
 check("too-short quote is unverifiable", !verified[3].ok);
-check("has usable evidence when one quote verifies", hasUsableEvidence(verified));
-check("no usable evidence when all quotes fail", !hasUsableEvidence(verified.slice(2)));
+
+check("one bad quote blocks an answered draft",
+  !allEvidenceVerified(verifyEvidence([
+    { quote: "Size: 50 g", field: "Size" },
+    { quote: "contains coconut oil", field: "Ingredients" },
+  ], DOC)));
+check("all quotes verified allows an answered draft",
+  allEvidenceVerified(verifyEvidence([{ quote: "Size: 50 g", field: "Size" }], DOC)));
+check("empty evidence blocks an answered draft", !allEvidenceVerified([]));
 
 // --------------------------------------------------------- negative claims
 

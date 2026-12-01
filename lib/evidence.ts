@@ -25,6 +25,10 @@ export function verifyEvidence(
   });
 }
 
-export function hasUsableEvidence(evidence: VerifiedEvidence[]): boolean {
-  return evidence.some((e) => e.ok);
+/**
+ * An answered draft is released only when there is at least one quote and
+ * every quote verifies. One bad quote downgrades the whole reply.
+ */
+export function allEvidenceVerified(evidence: VerifiedEvidence[]): boolean {
+  return evidence.length > 0 && evidence.every((e) => e.ok);
 }

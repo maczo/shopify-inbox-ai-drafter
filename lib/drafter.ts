@@ -3,7 +3,7 @@ import { DRAFTER_CHAIN, modelFor } from "./ai";
 import { stripDocAnnotations } from "./annotations";
 import { findUnbackedAbsence } from "./claims";
 import { buildDocBundle, getProduct } from "./docs";
-import { hasUsableEvidence, verifyEvidence } from "./evidence";
+import { allEvidenceVerified, verifyEvidence } from "./evidence";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "./holding";
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 import { DraftSchema, type DraftObject } from "./schema";
@@ -89,9 +89,9 @@ export async function generateDraft({
   };
 
   // 1. The model may not certify its own grounding.
-  if (verdict === "answered" && !hasUsableEvidence(evidence)) {
+  if (verdict === "answered" && !allEvidenceVerified(evidence)) {
     downgrade(
-      "Draft rejected automatically: no claim could be matched to the product document.",
+      "Draft rejected automatically: at least one quote was not found in the product document.",
     );
   }
 
