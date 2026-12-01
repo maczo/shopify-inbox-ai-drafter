@@ -9,6 +9,8 @@
  * Every capture also carries the store group, because the plan requires the
  * group on every call and the ship-or-stop memo segments by it.
  */
+import { appendFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { PostHog } from "posthog-node";
 
 export type PilotEventName =
@@ -68,11 +70,34 @@ function getClient(): PostHog | null {
 /**
  * Sends one event immediately and reports whether PostHog accepted it, so the
  * replay fails loudly instead of writing a log that claims delivery it never got.
+ *
+ * PILOT_CAPTURE chooses the sink:
+ *   unset / "posthog"  PostHog, as above
+ *   "file"             append one JSON line to pilot/test-events.jsonl
+ *   "off"              accept the event without sending it
  */
 export async function capture(
   event: PilotEvent,
   store: string,
 ): Promise<{ ok: boolean; error?: string }> {
+  const mode = process.env.PILOT_CAPTURE?.trim().toLowerCase();
+
+  if (mode === "off") return { ok: true };
+
+  if (mode === "file") {
+    try {
+      const file = join(process.cwd(), "pilot", "test-events.jsonl");
+      mkdirSync(dirname(file), { recursive: true });
+      appendFileSync(file, `${JSON.stringify(event)}\n`, "utf8");
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "file capture failed",
+      };
+    }
+  }
+
   const ph = getClient();
   if (!ph) return { ok: false, error: "POSTHOG_API_KEY missing" };
 

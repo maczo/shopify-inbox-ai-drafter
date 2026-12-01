@@ -16,6 +16,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildEvent, capture, shutdown, type PilotEvent } from "../lib/analytics.ts";
 
+// A pilot is a measurement. Capturing nowhere would produce a run that looks
+// complete and proves nothing, so only the real sink is allowed here.
+if (
+  process.env.PILOT_CAPTURE !== undefined &&
+  process.env.PILOT_CAPTURE !== "posthog"
+) {
+  console.error("refusing to run a pilot without capture");
+  process.exit(1);
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const STORE = "inbox-ai-dev-store";

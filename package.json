@@ -9,6 +9,7 @@
     "start": "next start",
     "ingest": "node scripts/ingest.ts",
     "selftest": "node scripts/selftest.ts",
+    "test:inbox": "node scripts/e2e-inbox.ts",
     "grade": "node scripts/grade.ts",
     "report": "node scripts/report.ts",
     "pilot": "node scripts/replay-pilot.ts",

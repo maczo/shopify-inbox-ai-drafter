@@ -8,6 +8,7 @@
  * validator. If these pass, a model cannot get an unsupported claim out.
  */
 import { stripDocAnnotations } from "../lib/annotations.ts";
+import { buildEvent } from "../lib/analytics.ts";
 import { findUnbackedAbsence } from "../lib/claims.ts";
 import { findCoconutDerivatives } from "../lib/coconut.ts";
 import { buildDocBundle, getProduct } from "../lib/docs.ts";
@@ -208,6 +209,35 @@ check(
     "Tocopherol [coconut-derived: x; also known as: vitamin E]",
   ) === "Tocopherol",
 );
+
+// ---------------------------------------------------------------- events
+
+const created = buildEvent({
+  event: "ai_draft_created",
+  questionId: "Q-004",
+  productId: "DSP-001",
+  draftText: "draft",
+  sentText: null,
+  modelId: "model:free",
+  timestamp: "2026-12-01T00:00:00Z",
+});
+const eventProperties = Object.keys(created)
+  .filter((key) => key !== "event")
+  .sort();
+check(
+  "buildEvent produces exactly the seven required properties",
+  JSON.stringify(eventProperties) ===
+    JSON.stringify([
+      "$feature/inbox-ai-reply-drafter",
+      "draft_text",
+      "model_id",
+      "product_id",
+      "question_id",
+      "sent_text",
+      "timestamp",
+    ]),
+);
+check("buildEvent keeps sent_text null", created.sent_text === null);
 
 // ------------------------------------------------------------- inbox index
 
