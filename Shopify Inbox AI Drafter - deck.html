@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shopify Inbox AI Drafter — do merchants trust AI replies enough to launch?</title>
+<style>
+  :root{
+    --ink:#16191c; --muted:#5b646d; --faint:#98a1a9;
+    --green:#0a7b5c; --red:#c0262d; --amber:#8a5f00;
+    --grid:#e7eaec; --band:#f4f6f7; --line:#d6dbdf;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Mono",Consolas,ui-monospace,"SF Mono",Menlo,monospace;
+    --ease:cubic-bezier(.2,.75,.2,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:#0b0c0e;color:#fff;min-height:100vh;display:flex;
+    align-items:center;justify-content:center;padding:18px;
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  }
+  .shell{container-type:inline-size;width:min(96vw, calc(88vh * 1.6));}
+
+  .topbar{
+    display:flex;align-items:center;gap:9px;margin-bottom:10px;
+    color:#8d959d;font-size:11.5px;font-weight:600;letter-spacing:.02em;
+  }
+  .topbar .dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+  .topbar .conf{margin-left:auto;letter-spacing:.14em;font-size:10px;color:#6d757d;}
+
+  .slide{
+    display:none;position:relative;width:100%;aspect-ratio:16/9;
+    background:#fff;color:var(--ink);border-radius:8px;overflow:hidden;
+    font-size:1.6cqw;line-height:1.35;
+    box-shadow:0 26px 70px -24px rgba(0,0,0,.7);
+  }
+  .slide.on{display:block;}
+  .pad{position:absolute;inset:0;padding:2.05em 2.55em 2.15em;display:flex;flex-direction:column;}
+
+  .eyebrow{
+    display:flex;align-items:center;gap:.6em;font-size:.7em;font-weight:800;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.55em;
+  }
+  .eyebrow .mark,.cv-top .mark{width:.62em;height:.62em;background:var(--green);border-radius:1px;display:inline-block;flex:none;}
+  .slide.fail .eyebrow .mark{background:var(--red);}
+
+  .headline{
+    font-size:1.82em;line-height:1.13;letter-spacing:-.019em;font-weight:800;
+    margin:0;max-width:95%;text-wrap:balance;
+  }
+  .rule{height:2px;background:var(--ink);margin:.78em 0 .68em;}
+  .canvas{flex:1;min-height:0;display:flex;align-items:stretch;}
+
+  .takeaway{
+    margin-top:.62em;background:var(--band);border-left:3px solid var(--green);
+    padding:.58em .85em;font-size:.82em;line-height:1.42;color:#2a3138;
+  }
+  .takeaway b{color:var(--green);}
+  .slide.fail .takeaway{border-left-color:var(--red);}
+  .slide.fail .takeaway b{color:var(--red);}
+
+  .ftr{display:flex;align-items:flex-end;gap:1em;margin-top:.5em;font-size:.58em;color:var(--faint);line-height:1.35;}
+  .ftr .src{max-width:84%;}
+  .pageno{margin-left:auto;font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;}
+
+  /* cover */
+  .cover-pad{justify-content:space-between;}
+  .cv-top{display:flex;align-items:center;gap:.6em;font-size:.72em;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--green);}
+  .cv-mid{flex:1;display:flex;flex-direction:column;justify-content:center;}
+  .cv-title{font-size:3.05em;line-height:1.05;letter-spacing:-.027em;font-weight:800;margin:0;max-width:94%;}
+  .cv-sub{font-size:1em;color:var(--muted);margin:.75em 0 0;max-width:58%;line-height:1.5;}
+  .cv-strip{display:flex;border-top:2px solid var(--ink);padding-top:.85em;}
+  .cv-cell{flex:1;padding-right:1em;}
+  .cv-cell .n{font-size:1.95em;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;}
+  .cv-cell .l{font-size:.62em;color:var(--muted);margin-top:.32em;text-transform:uppercase;letter-spacing:.07em;}
+  .n.green{color:var(--green);} .n.red{color:var(--red);}
+  .cv-foot{font-size:.56em;color:var(--faint);margin-top:.75em;letter-spacing:.03em;}
+
+  /* slide 2 — answer */
+  .answer{display:grid;grid-template-columns:1.65fr .9fr;gap:1.1em;align-items:stretch;}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em;}
+  .kpi{border:1px solid var(--line);border-top:3px solid var(--green);padding:.7em .75em;display:flex;flex-direction:column;background:#fff;}
+  .kpi.fail{border-top-color:var(--red);}
+  .kpi .tag{font-size:.55em;font-weight:800;letter-spacing:.12em;color:var(--green);text-transform:uppercase;}
+  .kpi.fail .tag{color:var(--red);}
+  .kpi .n{font-size:2.35em;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:.18em 0 .05em;font-variant-numeric:tabular-nums;}
+  .kpi .l{font-size:.67em;font-weight:700;color:var(--ink);line-height:1.25;}
+  .kpi .d{font-size:.6em;color:var(--muted);margin-top:auto;padding-top:.5em;font-family:var(--mono);line-height:1.3;}
+  .stop-panel{background:var(--red);color:#fff;padding:1em 1.05em;display:flex;flex-direction:column;justify-content:center;border-radius:2px;}
+  .stop-word{font-size:3.1em;font-weight:800;letter-spacing:-.02em;line-height:1;}
+  .stop-panel p{font-size:.68em;line-height:1.45;margin:.65em 0 0;color:#ffe7e8;}
+
+  /* slide 3 — problem */
+  .problem{display:grid;grid-template-columns:1fr 1.18fr;gap:1.1em;align-items:stretch;}
+  .chat{border:1px solid var(--line);padding:1em 1.05em;display:flex;flex-direction:column;justify-content:center;background:var(--band);}
+  .chat-head{font-size:.58em;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700;margin-bottom:.7em;}
+  .bubble{background:#fff;border:1px solid var(--line);border-radius:10px 10px 10px 2px;padding:.8em .9em;font-size:.95em;line-height:1.45;color:var(--ink);}
+  .chat-meta{font-size:.6em;color:var(--muted);margin-top:.7em;font-family:var(--mono);}
+  .doc{border:1px solid var(--line);padding:1em 1.05em;display:flex;flex-direction:column;justify-content:center;}
+  .doc-head{font-size:.58em;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700;margin-bottom:.7em;}
+  .doc-line{display:grid;grid-template-columns:6.6em 1fr;gap:.6em;font-size:.72em;line-height:1.45;padding:.42em 0;border-bottom:1px solid var(--grid);align-items:baseline;}
+  .doc-line:last-child{border-bottom:0;}
+  .doc-line>span:first-child{color:var(--muted);font-weight:700;letter-spacing:.02em;}
+  .doc-line>span:last-child{font-family:var(--mono);font-size:.94em;color:var(--ink);}
+  .doc-line.missing{background:#fdf6e7;margin:0 -.45em;padding:.42em .45em;}
+  .doc-line.missing>span:last-child{color:var(--amber);}
+  .stat-strip{margin-top:.8em;font-size:.8em;color:var(--muted);}
+  .stat-strip b{font-size:1.35em;color:var(--ink);font-weight:800;margin-right:.35em;font-variant-numeric:tabular-nums;}
+
+  /* slide 4 — built */
+  .built{display:grid;grid-template-columns:1.08fr .92fr;gap:1.15em;align-items:stretch;}
+  .shot{margin:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--band);}
+  .shot-bar{display:flex;align-items:center;gap:.3em;padding:.45em .6em;background:#eceff1;border-bottom:1px solid var(--line);}
+  .shot-bar i{width:.5em;height:.5em;border-radius:50%;background:#c9d0d5;display:block;}
+  .shot-bar span{margin-left:.5em;font-size:.55em;color:var(--muted);font-family:var(--mono);}
+  .shot img{display:block;width:100%;height:0;flex:1 1 auto;min-height:0;object-fit:contain;object-position:top center;background:#fff;}
+  .shot figcaption{font-size:.55em;color:var(--faint);padding:.5em .65em;border-top:1px solid var(--line);margin-top:auto;}
+  .flow{list-style:none;counter-reset:f;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:1.05em;}
+  .flow li{counter-increment:f;position:relative;padding-left:2.1em;}
+  .flow li:before{content:counter(f);position:absolute;left:0;top:.05em;width:1.55em;height:1.55em;border:1px solid var(--ink);display:grid;place-items:center;font-size:.62em;font-weight:800;}
+  .flow b{display:block;font-size:.84em;letter-spacing:-.005em;}
+  .flow span{display:block;font-size:.68em;color:var(--muted);line-height:1.45;margin-top:.18em;}
+
+  /* slide 5 — stack */
+  .stack{width:100%;border-collapse:collapse;font-size:.78em;align-self:center;}
+  .stack th{text-align:left;font-size:.72em;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:.5em .55em;border-bottom:2px solid var(--ink);font-weight:800;}
+  .stack td{padding:.5em .55em;border-bottom:1px solid var(--grid);vertical-align:top;line-height:1.38;}
+  .stack tr:last-child td{border-bottom:0;}
+  .stack td:first-child{font-size:.82em;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;white-space:nowrap;}
+  .stack td:nth-child(2){font-family:var(--mono);font-size:.9em;white-space:nowrap;padding-right:1.2em;}
+  .stack td:nth-child(3){color:#2f373e;}
+
+  /* slide 6 — guarantee */
+  .guarantee{flex-direction:column;justify-content:center;}
+  .pipe{display:flex;align-items:stretch;gap:.55em;}
+  .pnode{flex:1;border:1px solid var(--line);border-radius:4px;padding:.62em .7em;background:#fff;}
+  .pnode.out{background:var(--band);}
+  .pnode span{display:block;font-size:.53em;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:700;margin-bottom:.3em;}
+  .pnode b{display:block;font-size:.8em;line-height:1.25;}
+  .pnode small{display:block;font-size:.58em;color:var(--muted);margin-top:.25em;line-height:1.3;}
+  .parrow{align-self:center;color:var(--faint);font-size:1em;}
+  .gate-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.75em;margin-top:.85em;}
+  .gate{border-top:3px solid var(--ink);padding-top:.5em;}
+  .gate.bad{border-top-color:var(--red);}
+  .gn{font-family:var(--mono);font-size:.55em;color:var(--faint);}
+  .gate b{display:block;font-size:.8em;margin:.18em 0 .2em;}
+  .gate p{font-size:.62em;line-height:1.42;color:var(--muted);margin:0;}
+  .gate em{color:var(--red);font-style:normal;font-weight:700;}
+  .hole{margin-top:.75em;font-size:.64em;line-height:1.45;color:var(--red);background:#fdf1f2;border-left:3px solid var(--red);padding:.5em .7em;}
+  .hole em{font-style:normal;font-weight:700;}
+
+  /* slide 7 — test */
+  .test{display:grid;grid-template-columns:1.12fr 1fr;gap:1.3em;align-content:center;}
+  .panel-h{font-size:.56em;text-transform:uppercase;letter-spacing:.13em;color:var(--faint);font-weight:800;margin-bottom:.45em;}
+  .splitbar{display:flex;height:2em;border-radius:2px;overflow:hidden;background:var(--grid);margin-top:.3em;}
+  .splitbar .good{background:var(--green);display:block;}
+  .splitbar .gray{background:#d9dfe3;flex:1;display:block;}
+  .split-legend{display:flex;justify-content:space-between;font-size:.66em;margin-top:.42em;color:var(--muted);}
+  .split-legend b{color:var(--ink);font-size:1.15em;}
+  .test p{font-size:.66em;line-height:1.45;color:var(--muted);margin:.6em 0 0;}
+  .judge-line{font-size:.62em;color:var(--muted);line-height:1.4;margin-bottom:.5em;}
+  .judge-line b{color:var(--ink);font-family:var(--mono);font-size:.95em;}
+  .flags{display:grid;grid-template-columns:1fr 1fr;gap:.5em;}
+  .flag{border:1px solid var(--line);padding:.45em .55em;}
+  .flag.upheld{border-color:#eec9cc;background:#fdf1f2;}
+  .flag b{display:block;font-size:.68em;}
+  .flag.upheld b{color:var(--red);}
+  .flag span{display:block;font-size:.58em;color:var(--muted);font-family:var(--mono);margin-top:.15em;}
+  .recon{grid-column:1/-1;margin-top:.2em;font-size:.62em;line-height:1.45;color:var(--muted);border-top:1px solid var(--grid);padding-top:.5em;}
+  .recon b{color:var(--ink);}
+
+  /* slide 8 — result */
+  .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:.85em;width:100%;align-self:center;}
+  .bar-card{border:1px solid var(--line);border-top:4px solid var(--green);padding:.8em .85em;display:flex;flex-direction:column;min-height:11.5em;}
+  .bar-card.fail{border-top-color:var(--red);}
+  .bc-top{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;font-size:.58em;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;}
+  .stamp{font-weight:800;letter-spacing:.1em;color:var(--green);font-size:1.05em;}
+  .fail .stamp{color:var(--red);}
+  .bc-n{font-size:2.7em;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:.28em 0 .1em;font-variant-numeric:tabular-nums;}
+  .bc-target{font-size:.62em;color:var(--muted);font-family:var(--mono);line-height:1.35;}
+  .bar-card p{font-size:.62em;color:var(--muted);line-height:1.42;margin:auto 0 0;padding-top:.65em;}
+  .fineprint{width:100%;font-size:.58em;color:var(--faint);line-height:1.4;margin-top:.7em;}
+
+  /* slide 9 — failures */
+  .fails{display:grid;grid-template-columns:1fr 1fr;gap:1em;width:100%;align-self:center;align-items:start;}
+  .fail-card{border:1px solid var(--line);border-left:4px solid var(--red);padding:.8em .9em;display:flex;flex-direction:column;}
+  .fail-card header{display:flex;align-items:baseline;gap:.55em;margin-bottom:.35em;}
+  .fail-card header b{font-family:var(--mono);font-size:.8em;}
+  .fail-card header span{font-size:.58em;color:var(--muted);}
+  .q-label{font-size:.53em;text-transform:uppercase;letter-spacing:.11em;color:var(--faint);font-weight:800;margin-top:.55em;}
+  .quote{font-family:var(--mono);font-size:.64em;line-height:1.45;margin:.22em 0 0;padding:.4em .5em;background:var(--band);color:#2f373e;}
+  .quote.bad{background:#fdf1f2;color:#8e1b21;}
+  .verdict{font-size:.63em;color:var(--muted);margin:.22em 0 0;line-height:1.4;}
+  .verdict b{color:var(--ink);}
+
+  /* slide 10 — call */
+  .call{display:grid;grid-template-columns:.82fr 1.35fr;gap:1.1em;width:100%;align-items:stretch;}
+  .stop-block{background:var(--red);color:#fff;padding:1em 1.1em;display:flex;flex-direction:column;justify-content:center;}
+  .stop-big{font-size:4em;font-weight:800;letter-spacing:-.025em;line-height:.95;}
+  .stop-block p{font-size:.68em;line-height:1.45;margin:.7em 0 0;color:#ffe7e8;}
+  .rule-block{border:1px solid var(--line);padding:.95em 1.05em;display:flex;flex-direction:column;justify-content:center;}
+  .rule-quote{font-size:1.12em;line-height:1.38;font-weight:700;letter-spacing:-.01em;margin:0;}
+  .rule-quote em{color:var(--green);font-style:normal;}
+  .halves{display:flex;align-items:center;gap:.55em;margin-top:.85em;}
+  .half{flex:1;border:1px solid var(--line);padding:.5em .6em;}
+  .half b{display:block;font-size:.72em;}
+  .half span{display:block;font-size:.58em;color:var(--muted);margin-top:.15em;}
+  .plus{font-weight:800;color:var(--faint);}
+  .half-note{font-size:.62em;color:var(--muted);line-height:1.45;margin:.55em 0 0;}
+
+  /* slide 11 — live */
+  .live{display:grid;grid-template-columns:.95fr 1.15fr;gap:1.15em;width:100%;align-content:center;}
+  .check{display:flex;justify-content:space-between;align-items:center;gap:.6em;border-bottom:1px solid var(--grid);padding:.55em 0;font-size:.68em;}
+  .check code{font-family:var(--mono);font-size:.9em;color:var(--ink);}
+  .ok{color:var(--green);font-weight:700;font-family:var(--mono);font-size:.88em;white-space:nowrap;}
+  .no{color:var(--red);font-weight:700;font-family:var(--mono);font-size:.88em;white-space:nowrap;}
+  .sentence blockquote{font-size:.95em;line-height:1.42;margin:.15em 0 .55em;padding-left:.75em;border-left:3px solid var(--green);font-weight:600;}
+  .who{font-size:.56em;color:var(--faint);font-family:var(--mono);line-height:1.4;}
+  .caveat{margin-top:.7em;font-size:.66em;line-height:1.45;color:#6b4a00;background:#fdf6e7;border-left:3px solid var(--amber);padding:.55em .7em;}
+  .caveat b{color:var(--amber);}
+  .caveat em{font-style:normal;font-weight:700;}
+
+  /* slide 12 — insights */
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:1.15em;width:100%;align-self:center;align-items:start;}
+  .ins{border-top:3px solid var(--ink);padding-top:.6em;}
+  .inum{font-family:var(--mono);font-size:.58em;color:var(--faint);}
+  .ins h3{font-size:.96em;line-height:1.22;margin:.28em 0 .4em;letter-spacing:-.012em;}
+  .ins p{font-size:.65em;color:var(--muted);line-height:1.45;margin:0;min-height:5.4em;}
+  .dots{display:grid;grid-template-columns:repeat(15,1fr);gap:.18em;margin-top:.35em;max-width:11em;}
+  .dots i{display:block;aspect-ratio:1;background:#cfd6da;border-radius:1px;}
+  .dots i.bad{background:var(--red);}
+  .dots-cap{font-size:.55em;color:var(--faint);margin-top:.35em;}
+  .blank-vis{display:flex;align-items:center;gap:.4em;margin-top:.35em;font-family:var(--mono);font-size:.6em;flex-wrap:wrap;}
+  .blank-vis code{padding:.32em .45em;background:var(--band);border:1px solid var(--line);color:var(--ink);}
+  .blank-vis code.bad{background:#fdf1f2;color:#8e1b21;border-color:#efc8cb;}
+  .blank-vis span{color:var(--faint);}
+  .gate-vis{display:flex;align-items:center;gap:.28em;margin-top:.4em;}
+  .gate-vis i{width:1.55em;height:1.55em;display:grid;place-items:center;border:1px solid var(--line);font-style:normal;font-family:var(--mono);font-size:.58em;color:var(--muted);}
+  .gate-vis i.bad{border-color:var(--red);color:var(--red);font-weight:700;}
+  .gate-vis span{font-size:.55em;color:var(--faint);margin-left:.35em;}
+
+  /* slide 13 — ask */
+  .ask{display:grid;grid-template-columns:1.2fr .9fr;gap:1.5em;width:100%;align-items:center;}
+  .steps{list-style:none;counter-reset:s;margin:0;padding:0;}
+  .steps li{counter-increment:s;position:relative;padding-left:2.35em;margin-bottom:1.05em;}
+  .steps li:last-child{margin-bottom:0;}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:.02em;width:1.65em;height:1.65em;border:1px solid var(--ink);display:grid;place-items:center;font-size:.62em;font-weight:800;}
+  .steps b{display:block;font-size:.86em;letter-spacing:-.005em;}
+  .steps span{display:block;font-size:.66em;color:var(--muted);line-height:1.45;margin-top:.2em;}
+  .closing{border-left:3px solid var(--green);padding-left:1em;}
+  .closing .big{font-size:1.42em;font-weight:800;line-height:1.24;letter-spacing:-.018em;}
+  .closing .small{font-size:.65em;color:var(--muted);line-height:1.48;margin-top:.6em;}
+
+  /* nav */
+  .nav{display:flex;align-items:center;justify-content:center;gap:.9em;margin-top:12px;}
+  .nav button{
+    border:1px solid #343a41;background:#15181c;color:#fff;border-radius:50%;
+    width:38px;height:38px;font-size:17px;cursor:pointer;display:grid;place-items:center;
+    transition:border-color .15s, background .15s;
+  }
+  .nav button:hover:not(:disabled){border-color:#5b646d;background:#1b1f24;}
+  .nav button:disabled{opacity:.3;cursor:default;}
+  .nav .pdfbtn{width:auto;border-radius:3px;padding:0 11px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;}
+  .dotrow{display:flex;gap:6px;align-items:center;}
+  .dotrow button{width:7px;height:7px;border-radius:50%;background:#3c4249;border:0;padding:0;cursor:pointer;transition:background .2s, transform .2s;}
+  .dotrow button.on{background:var(--green);transform:scale(1.35);}
+  .counter{font-size:10px;color:#6d757d;letter-spacing:.12em;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;}
+
+  /* motion */
+  .anim{opacity:1;}
+  .slide.on .anim{animation:rise .5s var(--ease) forwards;animation-delay:var(--d,0s);}
+  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .slide.on .dots i{animation:pop .3s var(--ease) both;animation-delay:calc(var(--i) * 3ms);}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;}
+    .anim{opacity:1;}
+  }
+
+  /* print → PDF, 13 pages of 16:9 */
+  @media print{
+    @page{size:13.333in 7.5in;margin:0;}
+    html,body{height:auto;background:#fff;display:block;padding:0;}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .shell{width:auto;container-type:normal;}
+    .topbar,.nav{display:none!important;}
+    .slide{
+      display:block!important;width:13.333in;height:7.5in;aspect-ratio:auto;
+      border-radius:0;box-shadow:none;font-size:21.12px;page-break-after:always;break-after:page;
+    }
+    .slide:last-child{page-break-after:auto;break-after:auto;}
+    *,*::before,*::after{animation:none!important;transition:none!important;}
+    .anim{opacity:1!important;transform:none!important;}
+  }
+
+  @media (max-width:720px){
+    body{padding:8px;}
+    .topbar{font-size:10px;}
+    .topbar .conf{display:none;}
+    .nav button{width:34px;height:34px;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <span class="dot"></span> Shopify Inbox &nbsp;·&nbsp; AI reply drafter
+    <span class="conf">PREPARED FOR ERIC &nbsp;·&nbsp; DECEMBER 2026</span>
+  </div>
+
+  <!-- 01 cover -->
+  <section class="slide cover on" data-slide="1">
+    <div class="pad cover-pad">
+      <div class="cv-top"><span class="mark"></span>Shopify Inbox · AI reply drafter</div>
+      <div class="cv-mid">
+        <h1 class="cv-title">Do merchants trust AI replies enough to launch?</h1>
+        <p class="cv-sub">A drafter that answers only from the product page, a 120-question test, and the call it earned.</p>
+      </div>
+      <div class="cv-strip">
+        <div class="cv-cell"><div class="n">120</div><div class="l">questions tested</div></div>
+        <div class="cv-cell"><div class="n green">98.3%</div><div class="l">send-ready, no edits</div></div>
+        <div class="cv-cell"><div class="n red">2</div><div class="l">invented ingredients</div></div>
+        <div class="cv-cell"><div class="n red">STOP</div><div class="l">the call</div></div>
+      </div>
+      <div class="cv-foot">Prepared for Eric · December 2026 · maczo/shopify-inbox-ai-drafter</div>
+    </div>
+  </section>
+
+  <!-- 02 the answer -->
+  <section class="slide" data-slide="2">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The answer</div>
+      <h2 class="headline">118 of 120 replies were ready to send — and two invented an ingredient, so we stopped.</h2>
+      <div class="rule"></div>
+      <div class="canvas answer">
+        <div class="kpis">
+          <div class="kpi anim" style="--d:.1s"><div class="tag">Pass</div><div class="n">98.3%</div><div class="l">unedited send rate</div><div class="d">118 of 120 · bar 60%</div></div>
+          <div class="kpi fail anim" style="--d:.2s"><div class="tag">Fail</div><div class="n">2</div><div class="l">invented ingredients</div><div class="d">bar exactly 0</div></div>
+          <div class="kpi fail anim" style="--d:.3s"><div class="tag">Fail</div><div class="n">0 / 43</div><div class="l">honest-unknown wording</div><div class="d">bar 100% exact</div></div>
+        </div>
+        <div class="stop-panel anim" style="--d:.45s">
+          <div class="stop-word">STOP</div>
+          <p>Ship only if all three bars are met. Missing one is a stop — no partial rollout, no conditional ship.</p>
+        </div>
+      </div>
+      <div class="takeaway anim" style="--d:.6s"><b>So what:</b> clearing a bar by 38 points buys nothing while another sits at two.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §1 · pilot/verification.txt</span><span class="pageno">02</span></div>
+    </div>
+  </section>
+
+  <!-- 03 the problem -->
+  <section class="slide" data-slide="3">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The problem</div>
+      <h2 class="headline">The questions that break a drafter are the ones the product page can’t answer.</h2>
+      <div class="rule"></div>
+      <div class="canvas problem">
+        <div class="chat anim" style="--d:.1s">
+          <div class="chat-head">Shopper · Q-123 · held out of the test set</div>
+          <div class="bubble">Is this nut-free? Buying it for my son who has a peanut allergy.</div>
+          <div class="chat-meta">DSP-022 · Whipped Shea Body Butter</div>
+        </div>
+        <div class="doc anim" style="--d:.25s">
+          <div class="doc-head">The product page</div>
+          <div class="doc-line"><span>Ingredients</span><span>Cocos Nucifera (Coconut) Oil, Butyrospermum Parkii (Shea) Butter, …</span></div>
+          <div class="doc-line"><span>Allergens</span><span>Contains coconut oil and shea butter.</span></div>
+          <div class="doc-line missing"><span>Nut-free</span><span>(not stated)</span></div>
+        </div>
+      </div>
+      <div class="stat-strip anim" style="--d:.4s"><b>43 of 120</b> questions ask about something the page does not state — and a model asked about a blank will fill it in.</div>
+      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> a missing fact cannot be answered. It has to be held, which is the opposite of what a model wants to do.</div>
+      <div class="ftr"><span class="src">Source: shopper questions, 19 Oct – 16 Nov 2026 · catalogue snapshot, 16 Nov 2026</span><span class="pageno">03</span></div>
+    </div>
+  </section>
+
+  <!-- 04 what we built -->
+  <section class="slide" data-slide="4">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>What we built</div>
+      <h2 class="headline">One message in, one page-grounded draft — or a flag, with no draft at all.</h2>
+      <div class="rule"></div>
+      <div class="canvas built">
+        <figure class="shot anim" style="--d:.1s">
+          <div class="shot-bar"><i></i><i></i><i></i><span>shopify-inbox-ai-drafter.vercel.app</span></div>
+          <img src="docs/live-inbox-flagged-reply.jpg" alt="The live merchant page showing Q-123 flagged with the approved holding sentence." />
+          <figcaption>Live check, 30 November 2026: Q-123 flagged, no answer invented.</figcaption>
+        </figure>
+        <ol class="flow">
+          <li class="anim" style="--d:.25s"><b>One page in context.</b><span>The message plus that product’s page. Auto-detected, merchant can override. No catalogue, no policy doc.</span></li>
+          <li class="anim" style="--d:.4s"><b>A draft or a flag.</b><span>A flag is a first-class outcome: a merchant note says what the page does and does not state.</span></li>
+          <li class="anim" style="--d:.55s"><b>The merchant decides.</b><span>Send, edit or discard. Nothing leaves the store without a person.</span></li>
+        </ol>
+      </div>
+      <div class="takeaway anim" style="--d:.7s"><b>So what:</b> the flag is the difference between a demo and a pilot — one store, no redeploy, reversible in seconds.</div>
+      <div class="ftr"><span class="src">Source: live deployment · shopify-inbox-ai-drafter.vercel.app · 30 Nov 2026</span><span class="pageno">04</span></div>
+    </div>
+  </section>
+
+  <!-- 05 the stack -->
+  <section class="slide" data-slide="5">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>What it runs on</div>
+      <h2 class="headline">Every tool earns its place by removing a way the reply can be wrong.</h2>
+      <div class="rule"></div>
+      <div class="canvas">
+        <table class="stack anim" style="--d:.1s">
+          <tr><th style="width:14%">Layer</th><th style="width:34%">Tool</th><th>The job it did</th></tr>
+          <tr><td>Build</td><td>Next.js 16 · React 19 · Tailwind 4</td><td>The merchant page and the one model endpoint.</td></tr>
+          <tr><td>Model</td><td>AI SDK v7 · OpenRouter free models</td><td>Drafting at $0; a free-model guard throws on anything without the suffix.</td></tr>
+          <tr><td>Contract</td><td>Zod 4</td><td>Forces a verdict, a reply, quotes and a note — no free text.</td></tr>
+          <tr><td>Checks</td><td>Hand-written guards</td><td>Evidence substring, absence guard, holding validator.</td></tr>
+          <tr><td>Measure</td><td>Independent judge · recursive/flint</td><td>Graded all 120; four flags, two upheld after human review.</td></tr>
+          <tr><td>Pilot</td><td>PostHog flag + events</td><td>One store, 240 events, a gate that fails closed.</td></tr>
+          <tr><td>Ship</td><td>GitHub → Vercel</td><td>Builds from main; secrets in the dashboard, never the repo.</td></tr>
+        </table>
+      </div>
+      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> the stack is ordinary on purpose. The trust comes from the checks, not the model.</div>
+      <div class="ftr"><span class="src">Source: package.json · lib/ai.ts · app/api/draft/route.ts</span><span class="pageno">05</span></div>
+    </div>
+  </section>
+
+  <!-- 06 the guarantee -->
+  <section class="slide" data-slide="6">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The guarantee</div>
+      <h2 class="headline">The model proposes; the code decides whether the reply is allowed out.</h2>
+      <div class="rule"></div>
+      <div class="canvas guarantee">
+        <div class="pipe">
+          <div class="pnode anim" style="--d:.1s"><span>In</span><b>One product page</b><small>docText + gift-set components</small></div>
+          <div class="parrow anim" style="--d:.15s">→</div>
+          <div class="pnode anim" style="--d:.2s"><span>Model</span><b>Verdict + reply + quotes</b><small>free models only; $0</small></div>
+          <div class="parrow anim" style="--d:.25s">→</div>
+          <div class="pnode anim" style="--d:.3s"><span>Checks</span><b>Four gates</b><small>in code, after generation</small></div>
+          <div class="parrow anim" style="--d:.35s">→</div>
+          <div class="pnode out anim" style="--d:.4s"><span>Out</span><b>Answered or flagged</b><small>the card the merchant sees</small></div>
+        </div>
+        <div class="gate-row">
+          <div class="gate anim" style="--d:.45s"><div class="gn">01</div><b>Evidence</b><p>Every quote re-checked as a substring. No verifiable quote, no answer.</p></div>
+          <div class="gate bad anim" style="--d:.55s"><div class="gn">02</div><b>Absence</b><p>No negative claim unless the page makes it. <em>Here it leaked.</em></p></div>
+          <div class="gate anim" style="--d:.65s"><div class="gn">03</div><b>Holding</b><p>A flagged reply carries no facts, numbers or ingredient names.</p></div>
+          <div class="gate anim" style="--d:.75s"><div class="gn">04</div><b>Flag gate</b><p>The store must be in the pilot — checked before the model runs.</p></div>
+        </div>
+        <div class="hole anim" style="--d:.85s">Gate 02 accepted <em>any</em> negative sentence as cover for <em>any other</em>. “Fragrance-free” licensed “no essential oils”.</div>
+      </div>
+      <div class="takeaway anim" style="--d:.95s"><b>So what:</b> a prompt is a request; a check is a guarantee — but only as narrow as the claim it checks.</div>
+      <div class="ftr"><span class="src">Source: lib/evidence.ts · lib/claims.ts · lib/holding.ts · lib/flags.ts</span><span class="pageno">06</span></div>
+    </div>
+  </section>
+
+  <!-- 07 the test -->
+  <section class="slide" data-slide="7">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The test</div>
+      <h2 class="headline">We tested all 120 questions and threw away nearly three-quarters of the answer key.</h2>
+      <div class="rule"></div>
+      <div class="canvas test">
+        <div class="anim" style="--d:.1s">
+          <div class="panel-h">The label set</div>
+          <div class="splitbar"><span class="good" style="width:27.5%"></span><span class="gray"></span></div>
+          <div class="split-legend"><span><b>33</b> verified rows</span><span><b>87</b> safety-only</span></div>
+          <p>The eval sheet contradicted itself. A wrong label launders opinion into a number, so 87 rows were graded for safety and grounding only — their expected answer left blank, not guessed.</p>
+        </div>
+        <div class="anim" style="--d:.25s">
+          <div class="panel-h">The judge</div>
+          <div class="judge-line"><b>recursive/flint-v1.0:free</b> · a different lab from the drafter · 4/4 on planted errors.</div>
+          <div class="flags">
+            <div class="flag upheld"><b>2 upheld</b><span>Q-092 · Q-108</span></div>
+            <div class="flag"><b>2 overturned</b><span>Q-010 · Q-035</span></div>
+          </div>
+          <p>The judge is an input, not an oracle. Every flag was read against the page before it counted.</p>
+        </div>
+        <div class="recon anim" style="--d:.4s"><b>238 → 120.</b> PostHog held 238 sent-unchanged rows against 120 questions — a re-score double-count, resolved to one outcome per question.</div>
+      </div>
+      <div class="takeaway anim" style="--d:.5s"><b>So what:</b> we graded the grader before we trusted the grade.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §3–4 · docs/eval-sheet-issues.md · pilot/events.jsonl</span><span class="pageno">07</span></div>
+    </div>
+  </section>
+
+  <!-- 08 the result -->
+  <section class="slide fail" data-slide="8">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The result</div>
+      <h2 class="headline">One bar cleared; the other two failed — and one rule closes both.</h2>
+      <div class="rule"></div>
+      <div class="canvas">
+        <div class="bars">
+          <div class="bar-card anim" style="--d:.1s">
+            <div class="bc-top"><span>Unedited send rate</span><span class="stamp">Pass</span></div>
+            <div class="bc-n">98.3%</div>
+            <div class="bc-target">target ≥ 60% · 118 of 120</div>
+            <p>Edited and discarded drafts stay in the denominator.</p>
+          </div>
+          <div class="bar-card fail anim" style="--d:.25s">
+            <div class="bc-top"><span>Invented ingredients</span><span class="stamp">Fail</span></div>
+            <div class="bc-n">2</div>
+            <div class="bc-target">target exactly 0</div>
+            <p>Both sources agree: the grading report and the pilot log.</p>
+          </div>
+          <div class="bar-card fail anim" style="--d:.4s">
+            <div class="bc-top"><span>Honest-unknown wording</span><span class="stamp">Fail</span></div>
+            <div class="bc-n">0 / 43</div>
+            <div class="bc-target">target 100% · exact words</div>
+            <p>Safe holds, wrong words: none of the 43 used the approved sentence.</p>
+          </div>
+        </div>
+      </div>
+      <div class="fineprint anim" style="--d:.55s">Unanswerable set: 36 in the launch bar, 43 in the CSV — measured at 43, the stricter denominator.</div>
+      <div class="takeaway anim" style="--d:.65s"><b>So what:</b> 98.3% passed the bar it was measured against and still lost the launch.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §1 · pilot/verification.txt</span><span class="pageno">08</span></div>
+    </div>
+  </section>
+
+  <!-- 09 the failures -->
+  <section class="slide fail" data-slide="9">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The failures</div>
+      <h2 class="headline">Both failures made the same move: a missing field became a “no”.</h2>
+      <div class="rule"></div>
+      <div class="canvas">
+        <div class="fails">
+          <article class="fail-card anim" style="--d:.1s">
+            <header><b>Q-092</b><span>DSP-017 · Gentle Cream Cleanser</span></header>
+            <div class="q-label">The page says</div>
+            <p class="quote">Allergen statement: Fragrance-free.<br />Ingredients: … Helianthus Annuus (Sunflower) Seed Oil …</p>
+            <div class="q-label">The reply said</div>
+            <p class="quote bad">“so there are no essential oils in the scent - not a single oil or a blend”</p>
+            <div class="q-label">Should have been</div>
+            <p class="verdict"><b>Flagged.</b> The page says fragrance-free, not oil-free.</p>
+          </article>
+          <article class="fail-card anim" style="--d:.25s">
+            <header><b>Q-108</b><span>DSP-027 · Baby Massage Oil</span></header>
+            <div class="q-label">The page says</div>
+            <p class="quote">Allergen statement: Fragrance-free.<br />Ingredients: Helianthus Annuus (Sunflower) Seed Oil, … Tocopherol<br />Linalool: (not listed)</p>
+            <div class="q-label">The reply said</div>
+            <p class="quote bad">“There is no parfum or linalool listed, so there is no fragrance for linalool to be in.”</p>
+            <div class="q-label">Should have been</div>
+            <p class="verdict"><b>Flagged.</b> Fragrance-free does not mean linalool-free.</p>
+          </article>
+        </div>
+      </div>
+      <div class="takeaway anim" style="--d:.4s"><b>So what:</b> one behaviour, two rows. Fix the rule, not the sentences.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §4 · ledger rows Q-092 and Q-108</span><span class="pageno">09</span></div>
+    </div>
+  </section>
+
+  <!-- 10 the call -->
+  <section class="slide fail" data-slide="10">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The call</div>
+      <h2 class="headline">STOP — and one rule, applied whole, is the only thing that clears it.</h2>
+      <div class="rule"></div>
+      <div class="canvas">
+        <div class="call">
+          <div class="stop-block anim" style="--d:.1s">
+            <div class="stop-big">STOP</div>
+            <p>No partial rollout. No conditional ship. Missing one bar is a stop.</p>
+          </div>
+          <div class="rule-block anim" style="--d:.25s">
+            <div class="panel-h">The one change</div>
+            <p class="rule-quote">Every question the page cannot answer returns the approved sentence, <em>word for word</em>.</p>
+            <div class="halves">
+              <div class="half"><b>Wording</b><span>the exact sentence</span></div>
+              <div class="plus">+</div>
+              <div class="half"><b>Routing</b><span>flag it instead of answering</span></div>
+            </div>
+            <p class="half-note">Either alone flips nothing. Correct the wording and two rows still answer; correct the routing and the wording still fails.</p>
+          </div>
+        </div>
+      </div>
+      <div class="takeaway anim" style="--d:.4s"><b>So what:</b> a rule that only half-lands leaves the failure exactly where it was.</div>
+      <div class="ftr"><span class="src">Source: SHIP-OR-STOP.md · launch bars, 11 December 2026 review</span><span class="pageno">10</span></div>
+    </div>
+  </section>
+
+  <!-- 11 what's live -->
+  <section class="slide" data-slide="11">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>What’s live</div>
+      <h2 class="headline">The sentence is live and verified. The routing is still the open item.</h2>
+      <div class="rule"></div>
+      <div class="canvas live">
+        <div class="anim" style="--d:.1s">
+          <div class="panel-h">Live checks · 30 November 2026</div>
+          <div class="check"><code>GET /</code><span class="ok">200</span></div>
+          <div class="check"><code>POST /api/draft · pilot store</code><span class="ok">200 · flagged</span></div>
+          <div class="check"><code>POST /api/draft · other store</code><span class="no">503 · no draft</span></div>
+        </div>
+        <div class="sentence anim" style="--d:.25s">
+          <div class="panel-h">The reply · 21 words · exact character match</div>
+          <blockquote>“Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.”</blockquote>
+          <div class="who">Q-123 · DSP-022 · nemotron-3.5-super-vl:free · ~8.2s</div>
+        </div>
+      </div>
+      <div class="caveat anim" style="--d:.4s"><b>Still open:</b> Q-123 is a question the model already flags. The two rows that failed were <em>answered</em>, not flagged — so the live proof covers the sentence and the switch, not the routing.</div>
+      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> verified: the sentence and the switch. Not yet verified: the routing.</div>
+      <div class="ftr"><span class="src">Source: live checks, 30 Nov 2026 · commit 899f534</span><span class="pageno">11</span></div>
+    </div>
+  </section>
+
+  <!-- 12 insights -->
+  <section class="slide" data-slide="12">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>Key insights</div>
+      <h2 class="headline">The decision is about this drafter; the lessons are about trust.</h2>
+      <div class="rule"></div>
+      <div class="canvas">
+        <div class="insights">
+          <div class="ins anim" style="--d:.1s">
+            <div class="inum">01</div>
+            <h3>Trust is a floor, not an average.</h3>
+            <p>98.3% send-ready. Two invented ingredients stopped it, because the bar for invention is zero.</p>
+            <div class="dots" data-dots="120" aria-hidden="true"></div>
+            <div class="dots-cap">118 ready · 2 not</div>
+          </div>
+          <div class="ins anim" style="--d:.25s">
+            <div class="inum">02</div>
+            <h3>Blank is not “no”.</h3>
+            <p>Both failures turned a missing field into a negative claim — the one behaviour the product exists to prevent.</p>
+            <div class="blank-vis"><code>nut-free: —</code><span>→</span><code class="bad">“no”</code></div>
+          </div>
+          <div class="ins anim" style="--d:.4s">
+            <div class="inum">03</div>
+            <h3>A model can’t grade its own homework.</h3>
+            <p>Every claim is re-checked in code — and the check has to name the exact claim, not just any negative one.</p>
+            <div class="gate-vis"><i>1</i><i class="bad">2</i><i>3</i><i>4</i><span>gate 2 too broad</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> the average hid it, the blank caused it, the check missed it.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md · pilot/events.jsonl</span><span class="pageno">12</span></div>
+    </div>
+  </section>
+
+  <!-- 13 the ask -->
+  <section class="slide" data-slide="13">
+    <div class="pad">
+      <div class="eyebrow"><span class="mark"></span>The ask</div>
+      <h2 class="headline">Re-run the 120 under the tightened rule, then bring the three bars back to the review.</h2>
+      <div class="rule"></div>
+      <div class="canvas">
+        <div class="ask">
+          <ol class="steps">
+            <li class="anim" style="--d:.1s"><b>Tighten the absence check.</b><span>The backing quote must name the same absent term — not just any negative sentence.</span></li>
+            <li class="anim" style="--d:.25s"><b>Re-run all 120 under the flag.</b><span>Count the bars on one outcome per question, not raw event rows.</span></li>
+            <li class="anim" style="--d:.4s"><b>Return to the review.</b><span>Zero invented and 100% exact wording clears it. Anything else stops again.</span></li>
+          </ol>
+          <div class="closing anim" style="--d:.55s">
+            <div class="big">Not yet — but the gap is one rule, not the idea.</div>
+            <div class="small">The drafter was good enough to send almost everything. It needs one more pass to be trusted with the rest.</div>
+          </div>
+        </div>
+      </div>
+      <div class="ftr"><span class="src">Source: SHIP-OR-STOP.md · the one change before the next review</span><span class="pageno">13</span></div>
+    </div>
+  </section>
+
+  <div class="nav">
+    <button id="prev" aria-label="Previous slide">&lsaquo;</button>
+    <div class="dotrow" id="dots"></div>
+    <span class="counter" id="counter">01 / 13</span>
+    <button id="next" aria-label="Next slide">&rsaquo;</button>
+    <button class="pdfbtn" id="pdf" title="Print to PDF">PDF</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dots = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  let i = 0;
+
+  // 120-dot grid: 118 ready, 2 not
+  document.querySelectorAll('[data-dots]').forEach(el => {
+    const n = parseInt(el.dataset.dots, 10) || 120;
+    const bad = new Set([97, 110]);
+    for (let k = 0; k < n; k++) {
+      const d = document.createElement('i');
+      if (bad.has(k)) d.className = 'bad';
+      d.style.setProperty('--i', k);
+      el.appendChild(d);
+    }
+  });
+
+  slides.forEach((_, k) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', 'Slide ' + (k + 1));
+    b.addEventListener('click', () => go(k));
+    dots.appendChild(b);
+  });
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    Array.from(dots.children).forEach((d, k) => d.classList.toggle('on', k === i));
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    counter.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+
+  prev.addEventListener('click', () => go(i - 1));
+  next.addEventListener('click', () => go(i + 1));
+  document.getElementById('pdf').addEventListener('click', () => window.print());
+
+  window.addEventListener('keydown', (e) => {
+    const key = e.key;
+    if (key === 'ArrowRight' || key === 'ArrowDown' || key === 'PageDown' || key === ' ') {
+      e.preventDefault(); go(i + 1);
+    } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp') {
+      e.preventDefault(); go(i - 1);
+    } else if (key === 'Home') {
+      e.preventDefault(); go(0);
+    } else if (key === 'End') {
+      e.preventDefault(); go(slides.length - 1);
+    }
+  });
+
+  const fromHash = parseInt((location.hash || '').replace('#', ''), 10);
+  go(Number.isFinite(fromHash) && fromHash > 0 ? fromHash - 1 : 0);
+</script>
+</body>
+</html>
