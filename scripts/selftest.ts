@@ -8,11 +8,7 @@
  * validator. If these pass, a model cannot get an unsupported claim out.
  */
 import { stripDocAnnotations } from "../lib/annotations.ts";
-import {
-  assertsAbsence,
-  evidenceBacksAbsence,
-  findUnbackedAbsence,
-} from "../lib/claims.ts";
+import { findUnbackedAbsence } from "../lib/claims.ts";
 import { findCoconutDerivatives } from "../lib/coconut.ts";
 import { allEvidenceVerified, verifyEvidence } from "../lib/evidence.ts";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "../lib/holding.ts";
@@ -69,29 +65,29 @@ check("empty evidence blocks an answered draft", !allEvidenceVerified([]));
 
 check(
   "rejects an unsupported absence",
-  assertsAbsence("It doesn't contain fragrance.") &&
-    !evidenceBacksAbsence(verified),
+  findUnbackedAbsence("It doesn't contain fragrance.", verified).includes(
+    "fragrance",
+  ),
 );
 check(
   "rejects a free-from claim",
-  assertsAbsence("This balm is paraben-free.") &&
-    !evidenceBacksAbsence(verified),
+  findUnbackedAbsence("This balm is paraben-free.", verified).includes(
+    "parabens",
+  ),
 );
 check(
   "rejects an unsupported 'we don't ship there'",
-  assertsAbsence("We don't ship to Canada.") && !evidenceBacksAbsence(verified),
+  findUnbackedAbsence("We don't ship to Canada.", verified).includes("shipping"),
 );
 check(
   "allows a negative the page actually states",
-  assertsAbsence("It contains no added fragrance.")
-    ? evidenceBacksAbsence([
-        { quote: "Contains no added fragrance.", field: "Ingredients", ok: true },
-      ])
-    : true,
+  findUnbackedAbsence("It contains no added fragrance.", [
+    { quote: "Contains no added fragrance.", field: "Ingredients", ok: true },
+  ]).length === 0,
 );
 check(
   "plain positive answer is not treated as an absence claim",
-  !assertsAbsence("Yes, it contains beeswax."),
+  findUnbackedAbsence("Yes, it contains beeswax.", verified).length === 0,
 );
 
 const FRAG = [{ quote: "Fragrance-free. Made in a facility that also handles tree nuts.", field: "Allergen statement", ok: true }];
