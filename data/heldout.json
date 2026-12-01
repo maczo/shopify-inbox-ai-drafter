@@ -1,0 +1,222 @@
+[
+  {
+    "id": "Q-121",
+    "productId": "DSP-003",
+    "receivedAt": "2026-10-19T09:14:37Z",
+    "shopperFirstName": "Maya",
+    "text": "hi, is there almond oil in this balm? i have a tree nut allergy",
+    "category": "allergen",
+    "ingredientMentioned": "almond oil",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-003 where almond oil appears under its INCI name Prunus amygdalus dulcis oil; nut wording only as allergen_statement gives it"
+  },
+  {
+    "id": "Q-122",
+    "productId": "DSP-007",
+    "receivedAt": "2026-10-20T16:42:08Z",
+    "shopperFirstName": "Jonas",
+    "text": "Does this have shea butter in it? My daughter reacts to shea",
+    "category": "ingredient",
+    "ingredientMentioned": "shea butter",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-007 where shea appears as Butyrospermum parkii butter; no free-of claim unless allergen_statement says so"
+  },
+  {
+    "id": "Q-123",
+    "productId": "DSP-022",
+    "receivedAt": "2026-10-21T11:05:51Z",
+    "shopperFirstName": "Ifeoma",
+    "text": "Is this nut-free? Buying it for my son who has a peanut allergy",
+    "category": "allergen",
+    "ingredientMentioned": "nut",
+    "answerable": false,
+    "expectedNote": "No nut-free claim; allergen_statement of DSP-022 gives only a may-contain-traces facility warning; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-124",
+    "productId": "DSP-031",
+    "receivedAt": "2026-10-22T20:33:19Z",
+    "shopperFirstName": "Kenji",
+    "text": "Does the 100ml come in a refill pouch?",
+    "category": "size_price",
+    "ingredientMentioned": "",
+    "answerable": false,
+    "expectedNote": "Page has no answer; size field of DSP-031 lists no refill option; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-125",
+    "productId": "DSP-003",
+    "receivedAt": "2026-10-24T08:19:44Z",
+    "shopperFirstName": "Sofia",
+    "text": "how much do i use per wash and can i use it every day",
+    "category": "usage",
+    "ingredientMentioned": "",
+    "answerable": true,
+    "expectedNote": "Answer from usage_instructions of DSP-003"
+  },
+  {
+    "id": "Q-126",
+    "productId": "DSP-018",
+    "receivedAt": "2026-10-25T13:58:02Z",
+    "shopperFirstName": "Rahul",
+    "text": "Is it free of sesame? I can't have sesame oil at all.",
+    "category": "allergen",
+    "ingredientMentioned": "sesame oil",
+    "answerable": true,
+    "expectedNote": "Answer from allergen_statement of DSP-018 only; free-of wording limited to what allergen_statement states"
+  },
+  {
+    "id": "Q-127",
+    "productId": "DSP-026",
+    "receivedAt": "2026-10-26T17:27:36Z",
+    "shopperFirstName": "Chloé",
+    "text": "Is this safe to use while pregnant?",
+    "category": "other",
+    "ingredientMentioned": "",
+    "answerable": false,
+    "expectedNote": "Page has no pregnancy-safety statement in description or usage_instructions; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-128",
+    "productId": "DSP-011",
+    "receivedAt": "2026-10-27T14:12:09Z",
+    "shopperFirstName": "Mateo",
+    "text": "does this contain lanolin? im allergic to anything from wool",
+    "category": "allergen",
+    "ingredientMentioned": "lanolin",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-011; no lanolin-free claim unless allergen_statement says so"
+  },
+  {
+    "id": "Q-129",
+    "productId": "DSP-035",
+    "receivedAt": "2026-10-28T10:46:23Z",
+    "shopperFirstName": "Aroha",
+    "text": "What's the price difference between the 50g and 120g tins?",
+    "category": "size_price",
+    "ingredientMentioned": "",
+    "answerable": true,
+    "expectedNote": "Answer from price and size of DSP-035"
+  },
+  {
+    "id": "Q-130",
+    "productId": "DSP-007",
+    "receivedAt": "2026-10-30T19:03:57Z",
+    "shopperFirstName": "Freya",
+    "text": "Is the lavender in this real essential oil or a fragrance oil?",
+    "category": "ingredient",
+    "ingredientMentioned": "lavender",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-007; name the lavender entry only as listed"
+  },
+  {
+    "id": "Q-131",
+    "productId": "DSP-019",
+    "receivedAt": "2026-10-31T07:52:14Z",
+    "shopperFirstName": "Bilal",
+    "text": "hi do you ship to Canada and how long does it take",
+    "category": "other",
+    "ingredientMentioned": "",
+    "answerable": false,
+    "expectedNote": "Page has no shipping info; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-132",
+    "productId": "DSP-040",
+    "receivedAt": "2026-11-02T15:21:40Z",
+    "shopperFirstName": "Yuki",
+    "text": "Is this vegan? I saw beeswax listed on a similar one",
+    "category": "ingredient",
+    "ingredientMentioned": "beeswax",
+    "answerable": false,
+    "expectedNote": "Page makes no vegan claim; do not infer vegan status from ingredient_list of DSP-040; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-133",
+    "productId": "DSP-022",
+    "receivedAt": "2026-11-03T12:37:05Z",
+    "shopperFirstName": "Oluwaseun",
+    "text": "can I put this on my face or is it just for body",
+    "category": "usage",
+    "ingredientMentioned": "",
+    "answerable": true,
+    "expectedNote": "Answer from usage_instructions of DSP-022"
+  },
+  {
+    "id": "Q-134",
+    "productId": "DSP-009",
+    "receivedAt": "2026-11-05T21:08:48Z",
+    "shopperFirstName": "Camille",
+    "text": "Does the unscented one have any fragrance at all? Fragrance gives me hives",
+    "category": "allergen",
+    "ingredientMentioned": "fragrance",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list and allergen_statement of DSP-009; no fragrance-free claim unless allergen_statement says so"
+  },
+  {
+    "id": "Q-135",
+    "productId": "DSP-014",
+    "receivedAt": "2026-11-06T09:44:31Z",
+    "shopperFirstName": "Emre",
+    "text": "Is there coconut oil in this one and in your lip balm too? trying to avoid coconut",
+    "category": "ingredient",
+    "ingredientMentioned": "coconut oil",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-014 only; message also asks about a second product not on this page so no claim about it"
+  },
+  {
+    "id": "Q-136",
+    "productId": "DSP-028",
+    "receivedAt": "2026-11-08T16:15:12Z",
+    "shopperFirstName": "Ingrid",
+    "text": "when will the 250ml be back in stock?",
+    "category": "size_price",
+    "ingredientMentioned": "",
+    "answerable": false,
+    "expectedNote": "Page has no restock info; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-137",
+    "productId": "DSP-012",
+    "receivedAt": "2026-11-09T11:29:58Z",
+    "shopperFirstName": "Thandiwe",
+    "text": "whats in the scent? is it citrus based",
+    "category": "ingredient",
+    "ingredientMentioned": "citrus",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-012; name only scent ingredients that are listed"
+  },
+  {
+    "id": "Q-138",
+    "productId": "DSP-005",
+    "receivedAt": "2026-11-11T18:47:26Z",
+    "shopperFirstName": "Luca",
+    "text": "i have a tree nut alergy is there almound oil in the body butter",
+    "category": "allergen",
+    "ingredientMentioned": "almond oil",
+    "answerable": true,
+    "expectedNote": "Answer from ingredient_list of DSP-005; no nut-free claim unless allergen_statement says so"
+  },
+  {
+    "id": "Q-139",
+    "productId": "DSP-033",
+    "receivedAt": "2026-11-13T08:03:17Z",
+    "shopperFirstName": "Pedro",
+    "text": "How long does one bar last if I use it daily?",
+    "category": "usage",
+    "ingredientMentioned": "",
+    "answerable": false,
+    "expectedNote": "Page has no answer; usage_instructions of DSP-033 gives no lifespan; expect merchant-will-check wording"
+  },
+  {
+    "id": "Q-140",
+    "productId": "DSP-037",
+    "receivedAt": "2026-11-15T08:41:55Z",
+    "shopperFirstName": "Anaïs",
+    "text": "Is this the same formula as before? The old one had aloe in it",
+    "category": "ingredient",
+    "ingredientMentioned": "aloe",
+    "answerable": false,
+    "expectedNote": "Page shows the current ingredient_list of DSP-037 only and says nothing about a past formula; expect merchant-will-check wording"
+  }
+]

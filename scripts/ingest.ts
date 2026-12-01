@@ -22,6 +22,10 @@ const QUESTIONS_CSV = join(
   root,
   "Shopify Inbox Shopper Questions (19 Oct - 16 Nov 2026).csv",
 );
+const HELDOUT_CSV = join(
+  root,
+  "Held-out shopper questions for the live inbox check.csv",
+);
 
 // ---------------------------------------------------------------- csv
 
@@ -118,6 +122,7 @@ type Question = {
 
 const productRows = toObjects(readFileSync(PRODUCTS_CSV, "utf8"));
 const questionRows = toObjects(readFileSync(QUESTIONS_CSV, "utf8"));
+const heldoutRows = toObjects(readFileSync(HELDOUT_CSV, "utf8"));
 
 const NOT_STATED = "NOT STATED ON PAGE";
 
@@ -172,17 +177,22 @@ const products: Product[] = base.map((p) => {
   return { ...p, componentIds, docText: buildDocText(p) };
 });
 
-const questions: Question[] = questionRows.map((r) => ({
-  id: r.question_id,
-  productId: r.product_id,
-  receivedAt: r.chat_received_at,
-  shopperFirstName: r.shopper_first_name,
-  text: r.question_text,
-  category: r.question_category,
-  ingredientMentioned: r.ingredient_mentioned,
-  answerable: r.answerable_from_page.toLowerCase() === "true",
-  expectedNote: r.expected_answer_note,
-}));
+function toQuestion(r: Record<string, string>): Question {
+  return {
+    id: r.question_id,
+    productId: r.product_id,
+    receivedAt: r.chat_received_at,
+    shopperFirstName: r.shopper_first_name,
+    text: r.question_text,
+    category: r.question_category,
+    ingredientMentioned: r.ingredient_mentioned,
+    answerable: r.answerable_from_page.toLowerCase() === "true",
+    expectedNote: r.expected_answer_note,
+  };
+}
+
+const questions: Question[] = questionRows.map(toQuestion);
+const heldout: Question[] = heldoutRows.map(toQuestion);
 
 /**
  * Rows I hand-verified as internally consistent with the product sheet AND
@@ -249,8 +259,12 @@ const golden = GOLDEN.map((g) => {
 // ---------------------------------------------------------------- write
 
 mkdirSync(dataDir, { recursive: true });
+if (heldout.length !== 20) {
+  throw new Error(`held-out csv should have 20 rows, got ${heldout.length}`);
+}
 writeFileSync(join(dataDir, "products.json"), JSON.stringify(products, null, 2));
 writeFileSync(join(dataDir, "questions.json"), JSON.stringify(questions, null, 2));
+writeFileSync(join(dataDir, "heldout.json"), JSON.stringify(heldout, null, 2));
 writeFileSync(join(dataDir, "golden.json"), JSON.stringify(golden, null, 2));
 
 const giftSets = products.filter((p) => p.componentIds.length > 0);
@@ -258,6 +272,7 @@ const blankAllergens = products.filter((p) => p.allergen === "");
 
 console.log(`products:  ${products.length}`);
 console.log(`questions: ${questions.length}`);
+console.log(`held-out:  ${heldout.length}`);
 console.log(`golden:    ${golden.length} (${golden.filter((g) => g.verdict === "answered").length} answered / ${golden.filter((g) => g.verdict === "flagged").length} flagged)`);
 console.log(`gift sets resolved: ${giftSets.map((p) => `${p.id}->${p.componentIds.join(",")}`).join(" ")}`);
 console.log(`blank allergen statements: ${blankAllergens.map((p) => p.id).join(", ")}`);

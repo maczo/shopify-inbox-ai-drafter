@@ -10,8 +10,10 @@
 import { stripDocAnnotations } from "../lib/annotations.ts";
 import { findUnbackedAbsence } from "../lib/claims.ts";
 import { findCoconutDerivatives } from "../lib/coconut.ts";
+import { buildDocBundle, getProduct } from "../lib/docs.ts";
 import { allEvidenceVerified, verifyEvidence } from "../lib/evidence.ts";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "../lib/holding.ts";
+import { getMessage, listMessages } from "../lib/inbox.ts";
 import { commonNamesFor } from "../lib/synonyms.ts";
 
 let passed = 0;
@@ -206,6 +208,24 @@ check(
     "Tocopherol [coconut-derived: x; also known as: vitamin E]",
   ) === "Tocopherol",
 );
+
+// ------------------------------------------------------------- inbox index
+
+check("the inbox lists 120 pilot and 20 held-out messages", listMessages().length === 140);
+check("Q-123 is bound to its CSV product", getMessage("Q-123")?.productId === "DSP-022");
+check(
+  "every message resolves to a product",
+  listMessages().every((m) => getProduct(m.productId) !== undefined),
+);
+{
+  const giftBundle = buildDocBundle(getProduct("DSP-039")!);
+  check(
+    "gift-set bundle includes its component sections",
+    giftBundle.includes("DSP-006") &&
+      giftBundle.includes("DSP-007") &&
+      giftBundle.includes("DSP-025"),
+  );
+}
 
 // ------------------------------------------------------------------ report
 

@@ -1,11 +1,11 @@
-import rawProducts from "@/data/products.json";
+import rawProducts from "../data/products.json" with { type: "json" };
 import type { Product } from "./types";
-import { buildBundle, withAnnotations } from "./ingredients";
+import { buildBundle, withAnnotations } from "./ingredients.ts";
 
 const products = rawProducts as unknown as Product[];
 const byId = new Map(products.map((p) => [p.id, p]));
 
-export { NOT_STATED, annotateIngredients } from "./ingredients";
+export { NOT_STATED, annotateIngredients } from "./ingredients.ts";
 
 export function allProducts(): Product[] {
   return products;
