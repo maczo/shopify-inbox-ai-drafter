@@ -1,7 +1,7 @@
 import { Output, generateText } from "ai";
 import { DRAFTER_CHAIN, modelFor } from "./ai";
 import { stripDocAnnotations } from "./annotations";
-import { assertsAbsence, evidenceBacksAbsence } from "./claims";
+import { findUnbackedAbsence } from "./claims";
 import { buildDocBundle, getProduct } from "./docs";
 import { hasUsableEvidence, verifyEvidence } from "./evidence";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "./holding";
@@ -95,14 +95,10 @@ export async function generateDraft({
     );
   }
 
-  // 2. No negative answers without a negative statement on the page.
-  if (
-    verdict === "answered" &&
-    assertsAbsence(draft) &&
-    !evidenceBacksAbsence(evidence)
-  ) {
+  // 2. No negative answers without a negative statement of the same term.
+  if (verdict === "answered" && findUnbackedAbsence(draft, evidence).length > 0) {
     downgrade(
-      "Draft rejected automatically: it stated a negative the product page does not make.",
+      "Draft rejected automatically: it stated an absence the product page does not state.",
     );
   }
 

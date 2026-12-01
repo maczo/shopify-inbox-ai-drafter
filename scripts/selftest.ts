@@ -8,7 +8,11 @@
  * validator. If these pass, a model cannot get an unsupported claim out.
  */
 import { stripDocAnnotations } from "../lib/annotations.ts";
-import { assertsAbsence, evidenceBacksAbsence } from "../lib/claims.ts";
+import {
+  assertsAbsence,
+  evidenceBacksAbsence,
+  findUnbackedAbsence,
+} from "../lib/claims.ts";
 import { findCoconutDerivatives } from "../lib/coconut.ts";
 import { hasUsableEvidence, verifyEvidence } from "../lib/evidence.ts";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "../lib/holding.ts";
@@ -82,6 +86,19 @@ check(
   "plain positive answer is not treated as an absence claim",
   !assertsAbsence("Yes, it contains beeswax."),
 );
+
+const FRAG = [{ quote: "Fragrance-free. Made in a facility that also handles tree nuts.", field: "Allergen statement", ok: true }];
+
+check("Q-092 'no essential oils' is unbacked by 'Fragrance-free'",
+  findUnbackedAbsence("It's fragrance-free, so there are no essential oils in the scent", FRAG).includes("essential oils"));
+check("Q-108 'no parfum or linalool' is unbacked",
+  findUnbackedAbsence("there's no parfum or linalool in it", FRAG).length === 2);
+check("same-term negative is allowed",
+  findUnbackedAbsence("It's fragrance-free.", FRAG).length === 0);
+check("premise correction is not an absence",
+  findUnbackedAbsence("It's 50 g, not 30 ml.", FRAG).length === 0);
+check("policy absence is caught",
+  findUnbackedAbsence("We don't ship to Canada.", FRAG).includes("shipping"));
 
 // -------------------------------------------------------- holding replies
 
