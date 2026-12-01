@@ -17,7 +17,10 @@ Answer only what the document states.
 - "The page doesn't mention X" is a statement about the document. It belongs in merchantNote, never in the shopper draft.
 
 CONTRADICTED PREMISES
-If the shopper states something the document contradicts — for example asks about "the 30 ml" when the document says 50 g — correct it plainly and answer. That is an answerable question, not an absence.
+If the shopper assumes a size, variant or price that the document contradicts, answer with what the document does list. Example: the shopper asks about "the 30 ml bottle"; the document says Size: 50 g and Price: $18.00. Reply: "This one is 50 g and $18.00." Answer the rest of the message normally.
+- Do not flag a message only because the shopper named a different size or variant.
+- Do not say the other size does not exist. State the size the page lists.
+- If the shopper asks whether a different size exists ("do you have it in 60 ml?"), that is an absence: flag it.
 
 COCONUT
 Coconut-derived ingredients count as coconut. The document tags them [coconut-derived: ...]. If one is present, answer yes and name it, for example: "It contains coconut-derived Caprylic/Capric Triglyceride."
