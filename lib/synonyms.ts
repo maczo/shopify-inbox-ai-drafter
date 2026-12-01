@@ -26,8 +26,6 @@ const SYNONYMS: Synonym[] = [
   { inci: "Salicylic Acid", common: ["BHA", "beta hydroxy acid"] },
   { inci: "Lactic Acid", common: ["AHA", "alpha hydroxy acid"] },
   { inci: "Zinc Oxide", common: ["zinc"] },
-  { inci: "Allantoin", common: ["comfrey"] },
-  { inci: "Bisabolol", common: ["chamomile"] },
   { inci: "Ceramide NP", common: ["ceramide"] },
 ];
 

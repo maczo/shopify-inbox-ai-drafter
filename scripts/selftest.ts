@@ -174,6 +174,8 @@ check(
 // --------------------------------------------------------------- synonyms
 
 check("tocopherol is vitamin E", commonNamesFor("Tocopherol").includes("vitamin E"));
+check("allantoin does not claim comfrey", commonNamesFor("Allantoin").length === 0);
+check("bisabolol does not claim chamomile", commonNamesFor("Bisabolol").length === 0);
 check(
   "sodium hyaluronate is hyaluronic acid",
   commonNamesFor("Sodium Hyaluronate").includes("hyaluronic acid"),
