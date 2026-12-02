@@ -17,6 +17,13 @@ next-env.d.ts
 # generated eval cache
 data/eval-results.json
 
+# pilot local artefacts
+pilot/test-events.jsonl
+pilot/responses.jsonl
+
+# local plan workspace
+.superpowers/
+
 # misc
 .DS_Store
 *.pem
