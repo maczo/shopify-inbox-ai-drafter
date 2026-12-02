@@ -52,6 +52,14 @@ async function postDraft(body: unknown) {
   });
 }
 
+async function postAction(body: unknown) {
+  return fetch(`${BASE}/api/inbox/action`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 async function main() {
   truncateEvents();
   const unknown = await postDraft({ questionId: "Q-999", storeId: STORE });
@@ -87,6 +95,85 @@ async function main() {
     event.model_id === draft.model,
     `event ${String(event.model_id)} vs response ${String(draft.model)}`,
   );
+
+  // ------------------------------------------------------------- actions
+
+  const base = {
+    questionId: "Q-004",
+    draftText: "It is 50 g and $18.00.",
+    modelId: "test/model:free",
+    storeId: STORE,
+  };
+
+  truncateEvents();
+  const unchanged = await postAction({
+    ...base,
+    action: "send_unchanged",
+    sentText: base.draftText,
+  });
+  check("send unchanged is 200", unchanged.status === 200, `got ${unchanged.status}`);
+  let actionEvents = readEvents();
+  check("send unchanged captures one event", actionEvents.length === 1);
+  check(
+    "send unchanged event name",
+    actionEvents[0]?.event === "ai_draft_sent_unchanged",
+    String(actionEvents[0]?.event),
+  );
+  check("send unchanged sent_text equals the draft", actionEvents[0]?.sent_text === base.draftText);
+
+  truncateEvents();
+  const edited = await postAction({
+    ...base,
+    action: "send_edited",
+    sentText: "It is 50 g and $18.00!",
+  });
+  check("send edited is 200", edited.status === 200, `got ${edited.status}`);
+  actionEvents = readEvents();
+  check("send edited captures one event", actionEvents.length === 1);
+  check(
+    "send edited event name",
+    actionEvents[0]?.event === "ai_draft_sent_edited",
+    String(actionEvents[0]?.event),
+  );
+  check(
+    "send edited sent_text is the edited text",
+    actionEvents[0]?.sent_text === "It is 50 g and $18.00!",
+  );
+
+  truncateEvents();
+  const discarded = await postAction({
+    ...base,
+    action: "discard",
+    sentText: null,
+  });
+  check("discard is 200", discarded.status === 200, `got ${discarded.status}`);
+  actionEvents = readEvents();
+  check("discard captures one event", actionEvents.length === 1);
+  check(
+    "discard event name",
+    actionEvents[0]?.event === "ai_draft_discarded",
+    String(actionEvents[0]?.event),
+  );
+  check("discard sent_text is null", actionEvents[0]?.sent_text === null);
+
+  truncateEvents();
+  const mismatch = await postAction({
+    ...base,
+    action: "send_unchanged",
+    sentText: "a different sentence",
+  });
+  check("send unchanged with differing texts is 400", mismatch.status === 400, `got ${mismatch.status}`);
+  check("a rejected action captures no event", readEvents().length === 0);
+
+  truncateEvents();
+  const otherStore = await postAction({
+    ...base,
+    action: "discard",
+    sentText: null,
+    storeId: "some-other-store",
+  });
+  check("unknown store is 503", otherStore.status === 503, `got ${otherStore.status}`);
+  check("unknown store captures no event", readEvents().length === 0);
 
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
