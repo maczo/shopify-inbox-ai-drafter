@@ -1,6 +1,6 @@
-import { Workspace } from "@/components/Workspace";
-import { listProducts } from "@/lib/docs";
+import { Inbox } from "@/components/Inbox";
+import { listMessages } from "@/lib/inbox";
 
 export default function Page() {
-  return <Workspace products={listProducts()} />;
+  return <Inbox messages={listMessages()} />;
 }
