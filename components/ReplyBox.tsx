@@ -99,7 +99,7 @@ export function ReplyBox({
         </button>
         <button
           type="button"
-          onClick={() => void act("discarded", null)}
+          onClick={() => void act("discard", null)}
           disabled={busy}
           className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
         >

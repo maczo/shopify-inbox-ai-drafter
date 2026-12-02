@@ -1,3 +1,8 @@
+/** The three inbox actions, in the spelling the action route accepts. */
+export const INBOX_ACTIONS = ["send_unchanged", "send_edited", "discard"] as const;
+
+export type InboxAction = (typeof INBOX_ACTIONS)[number];
+
 export type Product = {
   id: string;
   handle: string;

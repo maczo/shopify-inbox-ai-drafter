@@ -9,7 +9,7 @@ import { ReplyBox } from "./ReplyBox";
 const OUTCOME_TEXT: Record<Outcome, string> = {
   send_unchanged: "Sent unchanged.",
   send_edited: "Sent with your edit.",
-  discarded: "Draft discarded.",
+  discard: "Draft discarded.",
 };
 
 export function InboxThread({

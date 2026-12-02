@@ -2,13 +2,13 @@
 
 import { useMemo, useRef, useState } from "react";
 import type { InboxMessage } from "@/lib/inbox";
-import type { DraftResponse } from "@/lib/types";
+import type { DraftResponse, InboxAction } from "@/lib/types";
 import { InboxList } from "./InboxList";
 import { InboxThread } from "./InboxThread";
 
 const STORE = "inbox-ai-dev-store";
 
-export type Outcome = "send_unchanged" | "send_edited" | "discarded";
+export type Outcome = InboxAction;
 
 function errorText(body: { error?: string; reason?: string }): string {
   return [body.error, body.reason].filter(Boolean).join(" ") || "Something went wrong.";

@@ -2,15 +2,16 @@ import { NextResponse } from "next/server";
 import { buildEvent, capture } from "@/lib/analytics";
 import { isDrafterEnabled } from "@/lib/flags";
 import { getMessage } from "@/lib/inbox";
+import { INBOX_ACTIONS, type InboxAction } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const ACTIONS = ["send_unchanged", "send_edited", "discard"] as const;
-type Action = (typeof ACTIONS)[number];
-
-function isAction(value: unknown): value is Action {
-  return typeof value === "string" && (ACTIONS as readonly string[]).includes(value);
+function isAction(value: unknown): value is InboxAction {
+  return (
+    typeof value === "string" &&
+    (INBOX_ACTIONS as readonly string[]).includes(value)
+  );
 }
 
 export async function POST(request: Request) {
