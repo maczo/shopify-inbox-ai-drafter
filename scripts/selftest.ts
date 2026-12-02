@@ -15,6 +15,7 @@ import { buildDocBundle, getProduct } from "../lib/docs.ts";
 import { allEvidenceVerified, verifyEvidence } from "../lib/evidence.ts";
 import { HOLDING_TEMPLATE, checkHoldingReply } from "../lib/holding.ts";
 import { getMessage, listMessages } from "../lib/inbox.ts";
+import { isSendable } from "../lib/sendable.ts";
 import { commonNamesFor } from "../lib/synonyms.ts";
 
 let passed = 0;
@@ -105,6 +106,70 @@ check("premise correction is not an absence",
   findUnbackedAbsence("It's 50 g, not 30 ml.", FRAG).length === 0);
 check("policy absence is caught",
   findUnbackedAbsence("We don't ship to Canada.", FRAG).includes("shipping"));
+
+// ------------------------------------------------------------ sendability
+
+const GOOD = [{ quote: "Size: 50 g", field: "Size", ok: true }];
+const BAD = [
+  { quote: "Size: 50 g", field: "Size", ok: true },
+  { quote: "contains coconut oil", field: "Ingredients", ok: false },
+];
+
+check(
+  "answered with every quote verified is sendable",
+  isSendable({ verdict: "answered", draft: "It is 50 g.", evidence: GOOD }, DOC),
+);
+check(
+  "answered with one bad quote is not sendable",
+  !isSendable({ verdict: "answered", draft: "It is 50 g.", evidence: BAD }, DOC),
+);
+check(
+  "answered with an unbacked absence is not sendable",
+  !isSendable(
+    { verdict: "answered", draft: "It has no fragrance.", evidence: GOOD },
+    DOC,
+  ),
+);
+check(
+  "answered over 70 words is not sendable",
+  !isSendable(
+    {
+      verdict: "answered",
+      draft: Array.from({ length: 71 }, () => "word").join(" "),
+      evidence: GOOD,
+    },
+    DOC,
+  ),
+);
+check(
+  "answered with a price the page states is sendable",
+  isSendable(
+    { verdict: "answered", draft: "It costs $26.00.", evidence: GOOD },
+    DOC,
+  ),
+);
+check(
+  "answered with a price the page does not state is not sendable",
+  !isSendable(
+    { verdict: "answered", draft: "It costs $99.00.", evidence: GOOD },
+    DOC,
+  ),
+);
+check(
+  "flagged with the exact sentence is sendable",
+  isSendable({ verdict: "flagged", draft: HOLDING_TEMPLATE, evidence: [] }, DOC),
+);
+check(
+  "flagged with a paraphrase is not sendable",
+  !isSendable(
+    {
+      verdict: "flagged",
+      draft: "Thanks, I'll check with the shop and get back to you.",
+      evidence: [],
+    },
+    DOC,
+  ),
+);
 
 // -------------------------------------------------------- holding replies
 
