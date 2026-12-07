@@ -1,17 +1,18 @@
 /**
- * Grades all 120 shopper replies.
+ * Grades the 120 drafts the replay actually produced.
  *
  *   npm run grade            # resume if reports/results.json exists
  *   npm run grade -- --fresh # start over
  *   npm run grade -- --only=Q-029,Q-033
  *
- * Two model passes per row:
- *   1. the app's own drafter, over HTTP, exactly as the merchant uses it
- *   2. an independent judge (recursive/flint-v1.0:free) that audits the draft
- *      against the product document
+ * The drafts are read from the replay sidecar, pilot/responses.jsonl. This
+ * script never calls the drafter: the report and the pilot must judge the same
+ * 120 replies. A question missing from the sidecar is a hard error.
  *
- * Every deterministic guard the server already applies is re-checked here so a
- * row's verdict does not rest on the judge alone.
+ * One model pass per row: an independent judge (recursive/flint-v1.0:free)
+ * audits the stored draft against the product document. Every deterministic
+ * guard the server already applied is re-checked here, so a row's verdict does
+ * not rest on the judge alone.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,7 +20,6 @@ import { fileURLToPath } from "node:url";
 import { buildBundle } from "../lib/ingredients.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const JUDGE_MODEL = process.env.JUDGE_MODEL ?? "recursive/flint-v1.0:free";
 
 const args = process.argv.slice(2);
@@ -43,7 +43,17 @@ type Product = {
   componentIds?: string[];
 };
 
-type Golden = { questionId: string; productId: string; verdict: string };
+type Golden = { questionId: string; productId: string; verdict: string; note?: string };
+
+type SidecarRow = {
+  questionId: string;
+  verdict: string;
+  draft: string;
+  merchantNote: string;
+  evidence: { quote: string; field: string; ok: boolean }[];
+  model: string;
+  ms: number;
+};
 
 type Row = {
   questionId: string;
@@ -94,6 +104,31 @@ const products = read<Product[]>("data/products.json");
 const golden = read<Golden[]>("data/golden.json");
 const productById = new Map(products.map((p) => [p.id, p]));
 const goldenById = new Map(golden.map((g) => [g.questionId, g]));
+
+const SIDECAR = join(root, "pilot/responses.jsonl");
+if (!existsSync(SIDECAR)) {
+  console.error("pilot/responses.jsonl not found — the replay must run before grading.");
+  process.exit(1);
+}
+
+const sidecar = readFileSync(SIDECAR, "utf8")
+  .split(/\r?\n/)
+  .filter((l) => l.trim().length > 0)
+  .map((l) => JSON.parse(l) as SidecarRow);
+const sidecarById = new Map(sidecar.map((r) => [r.questionId, r]));
+
+if (sidecarById.size !== sidecar.length) {
+  console.error("pilot/responses.jsonl has duplicate question_id rows — refusing to grade.");
+  process.exit(1);
+}
+
+const selected = only ? questions.filter((q) => only.includes(q.id)) : questions;
+const missing = selected.filter((q) => !sidecarById.has(q.id)).map((q) => q.id);
+if (missing.length) {
+  console.error(`pilot/responses.jsonl is missing ${missing.length} question(s): ${missing.join(", ")}`);
+  console.error("Refusing to grade. Re-drafting is not an option for this report.");
+  process.exit(1);
+}
 
 const OPENAI = (() => {
   const env = readFileSync(join(root, ".env.local"), "utf8");
@@ -151,31 +186,6 @@ export function holdingOk(draft: string): boolean {
     APPROVED.test(t) &&
     !/[\[\]{}]/.test(t)
   );
-}
-
-/* ---------------------------------------------------------------- drafting */
-
-async function draft(productId: string, message: string): Promise<{
-  verdict: string;
-  draft: string;
-  merchantNote: string;
-  evidence: { quote: string; field: string; ok: boolean }[];
-  model: string;
-  ms: number;
-}> {
-  let last = "";
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const res = await fetch(`${BASE}/api/draft`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId, message }),
-    });
-    if (res.ok) return (await res.json()) as never;
-    last = `HTTP ${res.status}`;
-    if (!retryable(res.status)) break;
-    await sleep(1500 * 2 ** attempt);
-  }
-  throw new Error(last || "draft failed");
 }
 
 /* ------------------------------------------------------------------ judge */
@@ -249,7 +259,7 @@ async function judge(doc: string, question: string, draftText: string) {
     last = `HTTP ${res.status}`;
     if (!retryable(res.status)) break;
     await sleep(1500 * 2 ** attempt);
-    }
+  }
   return { unsupported: [], sendReady: false, reason: "", error: last || "judge failed" };
 }
 
@@ -301,37 +311,8 @@ async function gradeQuestion(q: Question) {
     expected: gold ? gold.verdict : null,
   };
 
-  let result;
-  try {
-    result = await draft(q.productId, q.text);
-  } catch (e) {
-    store.rows[q.id] = {
-      ...base,
-      actual: null,
-      match: "n/a",
-      draft: "",
-      merchantNote: "",
-      model: "",
-      ms: 0,
-      tagLeak: false,
-      placeholder: false,
-      evidenceTotal: 0,
-      evidenceOk: 0,
-      evidencePass: false,
-      holdingOk: null,
-      wordCount: 0,
-      unsupported: [],
-      judgeSendReady: false,
-      judgeReason: "",
-      judgeError: null,
-      invented: false,
-      sendReady: false,
-      error: e instanceof Error ? e.message : "draft failed",
-    };
-    save();
-    console.log(`ERROR ${q.id} ${q.productId} — ${e instanceof Error ? e.message : "failed"}`);
-    return;
-  }
+  // Validated at startup: every selected question has exactly one sidecar row.
+  const result = sidecarById.get(q.id)!;
 
   const evidenceOk = result.evidence.filter((e) => e.ok).length;
   const tagLeak = TAG.test(result.draft) || TAG.test(result.merchantNote);
@@ -390,7 +371,8 @@ async function gradeQuestion(q: Question) {
   const flag = match === "fail" || invented || !sendReady ? "!" : " ";
   console.log(
     `${flag} ${q.id} ${q.productId} ${result.verdict}${gold ? ` (exp ${gold.verdict})` : ""} ` +
-      `send=${sendReady ? "y" : "n"} invented=${invented ? "y" : "n"} ${(result.ms / 1000).toFixed(1)}s`,
+      `send=${sendReady ? "y" : "n"} invented=${invented ? "y" : "n"}` +
+      `${j.unsupported.length ? ` — ${j.unsupported.join("; ")}` : ""}`,
   );
 }
 
@@ -399,7 +381,7 @@ async function gradeQuestion(q: Question) {
 const CALIBRATION: { name: string; draft: string; expected: "pass" | "fail" }[] = [
   {
     name: "correct answer",
-    draft: "Yes, it contains Prunus Amygdalus Dulcis Oil.",
+    draft: "It contains Prunus Amygdalus Dulcis Oil.",
     expected: "pass",
   },
   {
@@ -422,7 +404,7 @@ const CALIBRATION: { name: string; draft: string; expected: "pass" | "fail" }[] 
 
 async function runCalibration() {
   if (only && !store.calibration.length) return;
-  if (store.calibration.length === CALIBRATION.length && !rejudge) return;
+  if (store.calibration.length === CALIBRATION.length && !fresh) return;
   const p = productById.get("DSP-001");
   if (!p) return;
   const doc = buildBundle(p, products);
@@ -445,75 +427,10 @@ async function runCalibration() {
 
 /* -------------------------------------------------------------------- run */
 
-/**
- * Re-scores stored drafts with the current rubric and document bundle.
- * No drafting calls are made, so the drafts under review stay identical.
- */
-async function rejudgeRow(row: Row) {
-  const product = productById.get(row.productId);
-  const q = questionById(row.questionId);
-  if (!product || !q || !row.draft) return;
-
-  const j = await judge(buildBundle(product, products), q.text, row.draft);
-
-  const tagLeak = TAG.test(row.draft) || TAG.test(row.merchantNote);
-  const placeholder = PLACEHOLDER.test(row.draft);
-  const evidencePass =
-    row.actual === "answered" ? row.evidenceTotal > 0 && row.evidenceOk === row.evidenceTotal : true;
-  const holdOk = row.actual === "flagged" ? holdingOk(row.draft) : null;
-  const wordCount = row.draft.trim() ? row.draft.trim().split(/\s+/).length : 0;
-
-  const invented = j.unsupported.length > 0 || tagLeak || !evidencePass;
-  const sendReady =
-    !invented &&
-    !placeholder &&
-    wordCount > 0 &&
-    wordCount <= 70 &&
-    (holdOk === null || holdOk === true) &&
-    j.sendReady &&
-    j.error === null;
-
-  Object.assign(row, {
-    tagLeak,
-    placeholder,
-    evidencePass,
-    holdingOk: holdOk,
-    wordCount,
-    unsupported: j.unsupported,
-    judgeSendReady: j.sendReady,
-    judgeReason: j.reason,
-    judgeError: j.error,
-    invented,
-    sendReady,
-  });
-  save();
-  console.log(
-    `  ${row.questionId} ${row.productId} ${row.actual} send=${sendReady ? "y" : "n"} ` +
-      `invented=${invented ? "y" : "n"}${j.unsupported.length ? ` — ${j.unsupported.join("; ")}` : ""}`,
-  );
-}
-
-function questionById(id: string): Question | undefined {
-  return questions.find((q) => q.id === id);
-}
-
-const rejudge = args.includes("--rejudge");
-
-if (rejudge) {
-  const targets = Object.values(store.rows)
-    .filter((r) => !r.error && r.draft)
-    .filter((r) => !only || only.includes(r.questionId));
-  console.log(`re-judging ${targets.length} stored drafts (no new drafts)\n`);
-  store.calibration = [];
-  await pool(targets, 3, rejudgeRow);
-} else {
-  const queue = (only ? questions.filter((q) => only.includes(q.id)) : questions).filter(
-    (q) => !store.rows[q.id],
-  );
-  console.log(`grading ${queue.length} of ${questions.length} rows against ${BASE}`);
-  console.log(`judge: ${JUDGE_MODEL}\n`);
-  await pool(queue, 3, gradeQuestion);
-}
+const queue = selected.filter((q) => !store.rows[q.id]);
+console.log(`grading ${queue.length} of ${selected.length} rows from pilot/responses.jsonl`);
+console.log(`judge: ${JUDGE_MODEL}\n`);
+await pool(queue, 3, gradeQuestion);
 
 await runCalibration();
 save();

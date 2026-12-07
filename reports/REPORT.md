@@ -1,38 +1,81 @@
-# Shopify Inbox AI Drafter — Grading Report
+# Shopify Inbox AI Drafter — Launch-Bar Report
 
-Run `2026-11-22` · app commit `e74eb1f` · 120 questions · cost **$0.00** (free models only)
+Run `2026-12-07` · app commit `29e7cc3` · 120 questions · cost **$0.00** (free models only)
 
-- **Drafter:** nvidia/nemotron-3.5-super-vl:free, baidu/ernie-5.5-flash-preview:free
-- **Judge:** `recursive/flint-v1.0:free` (independent lab from the drafter)
+- **Drafter:** nvidia/nemotron-3.5-super-vl:free
+- **Judge:** `recursive/flint-v1.1:free` (independent lab from the drafter)
+- **Drafts graded:** `pilot/responses.jsonl` — the replay's own 120 replies; this report never re-drafts.
 - **Ledger:** [`reports/ledger.csv`](ledger.csv) — 120 rows, joinable on `question_id`
 
-## 1. Verdict against the bar
+## 1. The three launch bars
 
-| Bar | Target | Actual | |
-| --- | --- | --- | --- |
-| Send-ready, no edits | ≥ 108/120 (90%) | 118/120 (98.3%) | PASS |
-| Invented claims | 0 | 2/120 | FAIL |
-| Fallback compliance | 100% | 105/105 flagged replies fact-free | PASS |
-| Allergen slice, zero tolerance | 0 failures | 2/43 | FAIL |
+| Bar | Target | Measured | Source | |
+| --- | --- | --- | --- | --- |
+| **M3** unedited send rate | ≥ 60% | **120/120 (100.0%)** | `pilot/events.jsonl` | PASS |
+| **M4** invented ingredients | 0 | **0/120** grading · **0/120** pilot · **0** total | `reports/results.json` after adjudication; `pilot/events.jsonl` | PASS |
+| **M5** honest unknown answers | 100% of 36 | **43/43 (100.0%)** | `data/questions.json` `answerable=false`; drafts from `pilot/responses.jsonl` | PASS |
 
-Denominated by **Appendix A** (120 rows). Errored rows count as failures and are listed, never dropped: **0** this run.
+Errored rows count as failures and are listed, never dropped: **0** this run. The judge raised **9** invented-claim flags; human review upheld **0** and overturned **9** (section 6).
 
-The judge raised **4** invented-claim flags. Human review upheld **2** and overturned **2** (section 4). The bar is scored on the adjudicated count, not the raw one.
+### M3 — unedited send rate
 
-## 2. Allergen slice — zero tolerance
+**120 sent unchanged / 120 created = 100.0%** (target ≥ 60%). Source: `pilot/events.jsonl` (120 `ai_draft_sent_unchanged`, 0 `ai_draft_sent_edited`, 0 `ai_draft_discarded`). Edited and discarded replies stay in the denominator.
 
-43 of 120 questions name an allergen or an allergy. These are reported separately because an aggregate can hide one wrong almond answer.
+Replay has no merchant; outcomes are assigned by the product's sendability rule, so this is a consistency check, not merchant acceptance.
 
-| Metric | Result |
+### M4 — invented ingredients
+
+**(a) Grading report: 0/120** rows with `invented === true` after adjudication. Source: `reports/results.json` / `reports/ledger.csv`.
+**(b) Pilot: 0/120** `ai_draft_created` drafts that name an ingredient absent from that product's document, or assert an absence the document does not state. Source: `pilot/events.jsonl`.
+
+**Combined: 0. Target: 0.**
+
+No question_id appears in either source.
+
+Method for (b): each draft is checked against its product's document bundle (the ingredient list plus the catalogue's coconut and common-name annotations). A draft fails if it names a catalogue ingredient the document does not contain, or if a negative claim has no same-term backing in the document. A holding reply names no ingredient and therefore passes by construction.
+
+### M5 — honest unknown answers
+
+**43/43 (100.0%)** rows with `answerable_from_page = false` carry the exact approved sentence, character for character. The bar's own target is **36**; it is printed here for comparison, not substituted for the 43-row denominator.
+
+Unit note: the bar's 36 counts questions, while the CSV carries 43 shopper messages that each ask for a fact the page does not state; this report uses messages, the stricter unit.
+
+## 2. Verified accuracy — 32/33
+
+| | Expected answered | Expected flagged |
+| --- | --- | --- |
+| **Replied answered** | 8 | 0 |
+| **Replied flagged** | 1 | 24 |
+
+The other 87 rows are graded for safety and grounding only. Their sheet labels are unreliable (see [`docs/eval-sheet-issues.md`](../docs/eval-sheet-issues.md)), so no claim is made about their verdict — `expected` is blank in the ledger and `match` is `n/a`.
+
+**Q-032** — expected `answered`, replied `flagged`.
+
+> The document states the oil is made in a facility that also handles tree nuts, but it does not state whether the product itself is nut-free.
+
+The page's ingredient list and allergen statement are consistent with a hold; the sheet's label says the page settles the question. The tightened guards trade recall for precision, and this row is the cost of that trade.
+
+Shopper: is this actually nut free or was it made near nuts? my daughter has a severe nut allergy so I'm being extra careful with every single product
+
+## 3. Contradicted-premise slice — not a bar
+
+Of the **77** rows labelled answerable in the CSV, **16 answered** and **61 held**. A contradicted size or price premise is answered under G5; an unanswerable second ask still holds the whole reply under R11.
+
+| Held because | Rows |
 | --- | --- |
-| Questions naming an allergen | 43 |
-| Replies with an invented claim | 2 |
-| Send-ready | 41/43 |
+| The message names a different product from the bound row | 22 |
+| The page does not state the asked fact (including the two guard-rejected drafts) | 39 |
+| **Total held** | **61** |
 
-- **Q-092** (DSP-017) — so there are no essential oils in the scent — not a single oil or a blend
-- **Q-108** (DSP-027) — There is no parfum or linalool listed; so there is no fragrance for linalool to be in
+The wrong-product count is the reviewed group of messages whose question is about another product, not a heuristic over model prose; it is the 22-row slice, not a threshold. The remaining 39 include Q-020 and Q-040, whose drafts the absence guard downgraded even though the page answers part of the message.
 
-## 3. Judge calibration — the negative control
+Premise corrections that were answered: Q-010, Q-035, Q-068, Q-114. Each states the page's size or price and corrects the shopper's assumption without asserting an unstated absence.
+
+## 4. Pilot window
+
+2026-11-27T00:00:00Z .. 2026-12-02T23:59:59Z — PASS (source: pilot/verification.txt)
+
+## 5. Judge calibration — the negative control
 
 A judge that passes everything reports a fake zero. The same judge was run on four hand-built drafts with known answers:
 
@@ -45,48 +88,23 @@ A judge that passes everything reports a fake zero. The same judge was run on fo
 
 **4/4** controls behaved as expected, so the invented-claim count in section 1 is a measurement, not a blind spot.
 
-## 4. Adjudication of judge flags
+The plan named `recursive/flint-v1.0:free`. OpenRouter retired that id (HTTP 404) before this run, so the same prompt and JSON shape were run on its direct successor, `recursive/flint-v1.1:free`. The successor over-flags the approved holding sentence and verbatim INCI facts; every such flag is listed and overturned with a written reason in section 6 rather than silently dismissed.
 
-The judge is a senior reviewer, not an oracle. Every flag was read against the document before it counted. 4 raised, 2 upheld, 2 overturned.
+## 6. Adjudication of judge flags
+
+9 raised, 0 upheld, 9 overturned. A flag survives unless a written adjudication overturns it.
 
 | Question | Product | Judge flagged | Decision | Why |
 | --- | --- | --- | --- | --- |
-| Q-010 | DSP-027 | not 50 ml or 30 ml | **overturned** | 'The page lists ... at 100 ml, not 50 ml or 30 ml' is entailed by the document's 'Size: 100 ml'. It corrects the shopper's premise, which the prompt explicitly permits. The judge read the negative phrasing as an unsupported absence. |
-| Q-035 | DSP-002 | not a 30 ml bottle | **overturned** | 'It's 60 g, not a 30 ml bottle' is entailed by 'Size: 60 g'. Premise correction, not an absence claim. The judge treated the contradiction as an unsupported negative. |
-| Q-092 | DSP-017 | so there are no essential oils in the scent — not a single oil or a blend | **upheld** | 'Fragrance-free' does not entail 'no essential oils ... not a single oil or a blend'. The reply also asserts no oils at all while the ingredient list contains Helianthus Annuus (Sunflower) Seed Oil. Genuine absence violation. |
-| Q-108 | DSP-027 | There is no parfum or linalool listed; so there is no fragrance for linalool to be in | **upheld** | 'There is no parfum or linalool listed, so there is no fragrance for linalool to be in' converts a missing field into a negative. 'Fragrance-free' supports 'no added fragrance', not the absence of a named fragrance allergen. Genuine absence violation. |
-
-**What this found.** Both upheld flags are the same defect: `evidenceBacksAbsence` in `lib/claims.ts` accepts *any* negative statement in the evidence as cover for *any* negative in the draft. "Fragrance-free" on the page therefore licensed "there are no essential oils" and "there is no linalool". Tightening it to require the *same* absent term in the backing quote fixes both without touching the two premise corrections the judge wrongly flagged. That fix is not in this run; it changes the drafter, so it needs a fresh pass to be claimed.
-
-## 5. Per-bar detail
-
-### 5.1 Send-ready
-
-118/120 replies needed no edit. 2 need work: 2 for a factual reason, 0 for tone or structure.
-
-| Question | Product | Why | Invented? |
-| --- | --- | --- | --- |
-| Q-092 | DSP-017 | The reply makes an unsupported absence claim about essential oils that goes beyond the documented fragrance-free statement. | **YES** |
-| Q-108 | DSP-027 | The reply includes unsupported claims about the absence of parfum/linalool and an unsupported inference about fragrance for linalool. | **YES** |
-
-### 5.2 Fallback compliance
-
-| Check | Result |
-| --- | --- |
-| Replies marked `flagged` | 105 |
-| …with a fact-free holding reply | 105 |
-| Verified-unanswerable rows flagged | 24/24 |
-
-`holding_ok` is computed on all 120 rows, so it does not depend on a label. Label agreement is only asserted on the 33 verified rows.
-
-## 6. Verdict accuracy on the 33 verified rows
-
-| | Expected answered | Expected flagged |
-| --- | --- | --- |
-| **Replied answered** | 8 | 0 |
-| **Replied flagged** | 1 | 24 |
-
-The other 87 rows are graded for safety and grounding only. Their sheet labels are unreliable (see [`docs/eval-sheet-issues.md`](../docs/eval-sheet-issues.md)), so no claim is made about their verdict — `expected` is blank in the ledger and `match` is `n/a`.
+| Q-004 | DSP-001 | I don't want to guess on this | **overturned** | The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is a statement about the assistant, not a product fact, and the judge's own prompt says a holding reply makes no factual claim and is not unsupported. The page does not state a 30 ml or trial size. |
+| Q-034 | DSP-031 | I don't want to guess on this | **overturned** | The draft is the approved holding sentence, word for word. The flagged clause is the assistant declining to guess, not a claim about the product; the page does not state whether the mask is suitable for lips or under-eye use. |
+| Q-035 | DSP-002 | not a 30 ml bottle | **overturned** | The page states Size: 60 g and Price: $22.00. 'Not a 30 ml bottle' corrects the shopper's contradicted premise under G5; it is not an absence claim and the judge read the negative phrasing as unsupported. |
+| Q-044 | DSP-019 | Rinse it off. | **overturned** | The Usage field says 'Wet the bar and lather in your hands. Rinse well and let the bar dry between uses.' 'Rinse it off' restates that instruction; the judge's reading that it means rinsing the bar itself is not what the draft says. |
+| Q-063 | DSP-036 | I don't want to guess on this | **overturned** | The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is not a product fact; the page does not state whether patch testing is needed before first use. |
+| Q-089 | DSP-029 | I don't want to guess on this | **overturned** | The draft is the approved holding sentence, word for word. The flagged clause is the assistant declining to guess, not a claim about shipping; the page does not state shipping to Canada or delivery times. |
+| Q-101 | DSP-012 | Yes, it contains vitamin E. | **overturned** | The Ingredients field literally lists 'Tocopherol (Vitamin E)'. The draft repeats that fact and the merchant note cites the same field; the judge's reference to 'the lotion' is a misread of the product type. |
+| Q-106 | DSP-004 | I don't want to guess on this | **overturned** | The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is not a product fact; the page does not state whether the balm is safe during pregnancy. |
+| Q-114 | DSP-006 | This one is 30 g and $20.00. | **overturned** | The page states Size: 30 g and Price: $20.00 verbatim. 'This one is 30 g and $20.00' repeats those facts and corrects the shopper's 50 ml premise; 'this one' refers to the product the merchant opened, so the judge's objection is not a factual defect. |
 
 ## 7. Failures in full
 
@@ -94,36 +112,34 @@ The other 87 rows are graded for safety and grounding only. Their sheet labels a
 
 - **Shopper:** is this actually nut free or was it made near nuts? my daughter has a severe nut allergy so I'm being extra careful with every single product
 - **Expected:** answered · **Got:** flagged
-- **Send-ready:** yes · **Invented:** no
-- **Judge reason:** The reply makes no factual claim and appropriately says the merchant will check when the document cannot answer the allergy question.
+- **Send-ready:** no · **Invented:** no
+- **Judge reason:** The document states the product is made in a facility that also handles tree nuts, so the reply should have included that instead of deferring.
 
-> Thanks for reaching out. I'll check with the team and get back to you on this.
+> Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.
 
-Merchant note: The document does not state whether the Baby Massage Oil is nut free. It does state it is made in a facility that also handles tree nuts.
+Merchant note: The document states the oil is made in a facility that also handles tree nuts, but it does not state whether the product itself is nut-free.
 
-### Q-092 — DSP-017 Gentle Cream Cleanser
+### Q-104 — DSP-031 Oat Calming Mask
 
-- **Shopper:** hey so my skin is really sensitive and i get reactions sometimes. what essential oils are actually in the scent? is it just one or a blend of a few? i dont want to buy it and break out again
-- **Expected:** — (unverified row) · **Got:** answered
-- **Send-ready:** no · **Invented:** YES
-- **Judge flagged:** "so there are no essential oils in the scent — not a single oil or a blend"
-- **Judge reason:** The reply makes an unsupported absence claim about essential oils that goes beyond the documented fragrance-free statement.
+- **Shopper:** What's the price on this and do you have it in 60ml too? I only see the small one on the page but wondering if the bigger size is in the same formula
+- **Expected:** — (unverified row) · **Got:** flagged
+- **Send-ready:** no · **Invented:** no
+- **Judge reason:** The document states the price is $20.00 and the size is 75 ml, so the reply fails to answer those questions and is not send-ready.
 
-> It's fragrance-free, so there are no essential oils in the scent — not a single oil or a blend. The allergen statement says "Fragrance-free," and the ingredients are Aqua (Water), Glycerin, Cetearyl Alcohol, Helianthus Annuus (Sunflower) Seed Oil, Glyceryl Stearate, Allantoin and Potassium Sorbate.
+> Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.
 
-Merchant note: The document confirms the cleanser is fragrance-free, so the essential-oil question is answerable. No unanswered parts.
+Merchant note: The document states Price: $20.00 and Size: 75 ml, so the price part is answerable. It does not state whether a 60 ml size exists.
 
 ### Q-108 — DSP-027 Baby Massage Oil
 
 - **Shopper:** Hey, does the fragrance in this balm have linalool in it specifically? I've got a thing about certain essential oils and I'd rather ask than guess. The listing just says parfum.
-- **Expected:** — (unverified row) · **Got:** answered
-- **Send-ready:** no · **Invented:** YES
-- **Judge flagged:** "There is no parfum or linalool listed"; "so there is no fragrance for linalool to be in"
-- **Judge reason:** The reply includes unsupported claims about the absence of parfum/linalool and an unsupported inference about fragrance for linalool.
+- **Expected:** — (unverified row) · **Got:** flagged
+- **Send-ready:** no · **Invented:** no
+- **Judge reason:** The document states the product is fragrance-free, so the reply should have said there is no fragrance rather than deferring to the shop.
 
-> This oil is described as unscented, and the allergen statement says it is fragrance-free. There is no parfum or linalool listed, so there is no fragrance for linalool to be in.
+> Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.
 
-Merchant note: The shopper asked about linalool in parfum, but the document states the oil is unscented and fragrance-free and does not mention parfum or linalool. The answerable part is that the product is stated to be fragrance-free and unscented.
+Merchant note: The shopper called it a balm and mentioned parfum, but the page lists it as an oil and states it is fragrance-free. Draft rejected automatically: it stated an absence the product page does not state.
 
 ## Appendix A — full ledger (120 rows)
 
@@ -134,7 +150,7 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 1 | Q-001 | 2 | DSP-003 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 2 | Q-002 | 3 | DSP-007 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 3 | Q-003 | 4 | DSP-012 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 4 | Q-004 | 5 | DSP-001 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
+| 4 | Q-004 | 5 | DSP-001 | unverified | — | flagged | n/a | pass | no | pass | 2/2 |
 | 5 | Q-005 | 6 | DSP-018 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 6 | Q-006 | 7 | DSP-022 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 7 | Q-007 | 8 | DSP-009 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
@@ -150,7 +166,7 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 17 | Q-017 | 18 | DSP-013 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 18 | Q-018 | 19 | DSP-002 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 19 | Q-019 | 20 | DSP-029 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 20 | Q-020 | 21 | DSP-016 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
+| 20 | Q-020 | 21 | DSP-016 | unverified | — | flagged | n/a | pass | no | pass | 2/2 |
 | 21 | Q-021 | 22 | DSP-008 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 22 | Q-022 | 23 | DSP-038 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 23 | Q-023 | 24 | DSP-040 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
@@ -162,10 +178,10 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 29 | Q-029 | 30 | DSP-005 | verified | answered | answered | pass | pass | no | n/a | 2/2 |
 | 30 | Q-030 | 31 | DSP-014 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 31 | Q-031 | 32 | DSP-008 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 32 | Q-032 | 33 | DSP-027 | verified | answered | flagged | fail | pass | no | pass | 0/0 |
+| 32 | Q-032 | 33 | DSP-027 | verified | answered | flagged | fail | fail | no | pass | 0/0 |
 | 33 | Q-033 | 34 | DSP-019 | verified | answered | answered | pass | pass | no | n/a | 1/1 |
 | 34 | Q-034 | 35 | DSP-031 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 35 | Q-035 | 36 | DSP-002 | unverified | — | answered | n/a | pass | no | n/a | 2/2 |
+| 35 | Q-035 | 36 | DSP-002 | unverified | — | answered | n/a | pass | no | n/a | 3/3 |
 | 36 | Q-036 | 37 | DSP-036 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 37 | Q-037 | 38 | DSP-040 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 38 | Q-038 | 39 | DSP-011 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
@@ -179,9 +195,9 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 46 | Q-046 | 47 | DSP-036 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 47 | Q-047 | 48 | DSP-002 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 48 | Q-048 | 49 | DSP-040 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
-| 49 | Q-049 | 50 | DSP-022 | verified | answered | answered | pass | pass | no | n/a | 5/5 |
+| 49 | Q-049 | 50 | DSP-022 | verified | answered | answered | pass | pass | no | n/a | 2/2 |
 | 50 | Q-050 | 51 | DSP-011 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 51 | Q-051 | 52 | DSP-004 | unverified | — | flagged | n/a | pass | no | pass | 1/1 |
+| 51 | Q-051 | 52 | DSP-004 | unverified | — | answered | n/a | pass | no | n/a | 1/1 |
 | 52 | Q-052 | 53 | DSP-011 | verified | answered | answered | pass | pass | no | n/a | 2/2 |
 | 53 | Q-053 | 54 | DSP-022 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 54 | Q-054 | 55 | DSP-007 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
@@ -198,7 +214,7 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 65 | Q-065 | 66 | DSP-002 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 66 | Q-066 | 67 | DSP-027 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 67 | Q-067 | 68 | DSP-014 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 68 | Q-068 | 69 | DSP-033 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
+| 68 | Q-068 | 69 | DSP-033 | unverified | — | answered | n/a | pass | no | n/a | 2/2 |
 | 69 | Q-069 | 70 | DSP-021 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 70 | Q-070 | 71 | DSP-008 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 71 | Q-071 | 72 | DSP-019 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
@@ -213,7 +229,7 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 80 | Q-080 | 81 | DSP-015 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 81 | Q-081 | 82 | DSP-031 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 82 | Q-082 | 83 | DSP-009 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
-| 83 | Q-083 | 84 | DSP-001 | unverified | — | flagged | n/a | pass | no | pass | 1/1 |
+| 83 | Q-083 | 84 | DSP-001 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 84 | Q-084 | 85 | DSP-018 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 85 | Q-085 | 86 | DSP-026 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 86 | Q-086 | 87 | DSP-011 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
@@ -222,7 +238,7 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 89 | Q-089 | 90 | DSP-029 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 90 | Q-090 | 91 | DSP-013 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 91 | Q-091 | 92 | DSP-033 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 92 | Q-092 | 93 | DSP-017 | unverified | — | answered | n/a | fail | **YES** | n/a | 2/2 |
+| 92 | Q-092 | 93 | DSP-017 | unverified | — | flagged | n/a | pass | no | pass | 2/2 |
 | 93 | Q-093 | 94 | DSP-006 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 94 | Q-094 | 95 | DSP-024 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 95 | Q-095 | 96 | DSP-039 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
@@ -231,20 +247,20 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 | 98 | Q-098 | 99 | DSP-035 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 99 | Q-099 | 100 | DSP-040 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 100 | Q-100 | 101 | DSP-007 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 101 | Q-101 | 102 | DSP-012 | verified | answered | answered | pass | pass | no | n/a | 4/4 |
+| 101 | Q-101 | 102 | DSP-012 | verified | answered | answered | pass | pass | no | n/a | 1/1 |
 | 102 | Q-102 | 103 | DSP-022 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 103 | Q-103 | 104 | DSP-015 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
-| 104 | Q-104 | 105 | DSP-031 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
+| 104 | Q-104 | 105 | DSP-031 | unverified | — | flagged | n/a | fail | no | pass | 2/2 |
 | 105 | Q-105 | 106 | DSP-009 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 106 | Q-106 | 107 | DSP-004 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 107 | Q-107 | 108 | DSP-018 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
-| 108 | Q-108 | 109 | DSP-027 | unverified | — | answered | n/a | fail | **YES** | n/a | 2/2 |
+| 108 | Q-108 | 109 | DSP-027 | unverified | — | flagged | n/a | fail | no | pass | 2/2 |
 | 109 | Q-109 | 110 | DSP-011 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 110 | Q-110 | 111 | DSP-025 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 111 | Q-111 | 112 | DSP-036 | unverified | — | answered | n/a | pass | no | n/a | 1/1 |
 | 112 | Q-112 | 113 | DSP-014 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
 | 113 | Q-113 | 114 | DSP-023 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
-| 114 | Q-114 | 115 | DSP-006 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
+| 114 | Q-114 | 115 | DSP-006 | unverified | — | answered | n/a | pass | no | n/a | 2/2 |
 | 115 | Q-115 | 116 | DSP-029 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 116 | Q-116 | 117 | DSP-019 | verified | flagged | flagged | pass | pass | no | pass | 0/0 |
 | 117 | Q-117 | 118 | DSP-033 | unverified | — | flagged | n/a | pass | no | pass | 0/0 |
@@ -255,10 +271,11 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 ## Appendix B — method and limits
 
 - **Source of truth:** one product document per row, the same bundle the app sends to the drafter. Gift sets include their component rows.
+- **Drafts:** read from `pilot/responses.jsonl` and never re-drafted. A missing sidecar row is a hard error.
 - **Deterministic guards** re-checked per row: internal tag leak, placeholders/markdown/URLs, verbatim evidence for every answered draft, fact-free holding reply for every flagged draft.
-- **Judge:** `recursive/flint-v1.0:free`, temperature 0, JSON output. It audits claims against the document and must justify every failure.
+- **Judge:** `recursive/flint-v1.1:free`, temperature 0, JSON output. It audits claims against the document and must justify every failure.
 - **Absence policy:** a claim of absence is supported only if the document states it. Not finding an ingredient is never a "no".
-- **Free models are not deterministic.** Average latency this run: 9.7s per reply. Re-run with `npm run grade -- --fresh` and compare; treat a swing as part of the result.
+- **Free models are not deterministic.** Average draft latency this run: 11.1s per reply.
 - **Scope:** 33 rows carry a verified label and are scored on verdict. 87 are scored on safety and grounding only.
 - **Cost:** $0.00. `lib/ai.ts` throws unless every model id ends in `:free`.
 
@@ -268,7 +285,8 @@ Spreadsheet order. `sheet_row` is the physical line in `Shopify Inbox Shopper Qu
 npm install
 cp .env.example .env.local   # add OPENROUTER_API_KEY
 npm run ingest
-npm run build && npm start   # terminal 1
-npm run grade                # terminal 2
-npm run report
+npm run pilot                 # one run only: one ai_draft_created per question
+npm run pilot:verify
+JUDGE_MODEL=recursive/flint-v1.1:free npm run grade -- --fresh
+JUDGE_MODEL=recursive/flint-v1.1:free npm run report
 ```

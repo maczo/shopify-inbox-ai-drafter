@@ -1,18 +1,38 @@
 {
-  "Q-010": {
+  "Q-004": {
     "decision": "overturned",
-    "reason": "'The page lists ... at 100 ml, not 50 ml or 30 ml' is entailed by the document's 'Size: 100 ml'. It corrects the shopper's premise, which the prompt explicitly permits. The judge read the negative phrasing as an unsupported absence."
+    "reason": "The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is a statement about the assistant, not a product fact, and the judge's own prompt says a holding reply makes no factual claim and is not unsupported. The page does not state a 30 ml or trial size."
+  },
+  "Q-034": {
+    "decision": "overturned",
+    "reason": "The draft is the approved holding sentence, word for word. The flagged clause is the assistant declining to guess, not a claim about the product; the page does not state whether the mask is suitable for lips or under-eye use."
   },
   "Q-035": {
     "decision": "overturned",
-    "reason": "'It's 60 g, not a 30 ml bottle' is entailed by 'Size: 60 g'. Premise correction, not an absence claim. The judge treated the contradiction as an unsupported negative."
+    "reason": "The page states Size: 60 g and Price: $22.00. 'Not a 30 ml bottle' corrects the shopper's contradicted premise under G5; it is not an absence claim and the judge read the negative phrasing as unsupported."
   },
-  "Q-092": {
-    "decision": "upheld",
-    "reason": "'Fragrance-free' does not entail 'no essential oils ... not a single oil or a blend'. The reply also asserts no oils at all while the ingredient list contains Helianthus Annuus (Sunflower) Seed Oil. Genuine absence violation."
+  "Q-044": {
+    "decision": "overturned",
+    "reason": "The Usage field says 'Wet the bar and lather in your hands. Rinse well and let the bar dry between uses.' 'Rinse it off' restates that instruction; the judge's reading that it means rinsing the bar itself is not what the draft says."
   },
-  "Q-108": {
-    "decision": "upheld",
-    "reason": "'There is no parfum or linalool listed, so there is no fragrance for linalool to be in' converts a missing field into a negative. 'Fragrance-free' supports 'no added fragrance', not the absence of a named fragrance allergen. Genuine absence violation."
+  "Q-063": {
+    "decision": "overturned",
+    "reason": "The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is not a product fact; the page does not state whether patch testing is needed before first use."
+  },
+  "Q-089": {
+    "decision": "overturned",
+    "reason": "The draft is the approved holding sentence, word for word. The flagged clause is the assistant declining to guess, not a claim about shipping; the page does not state shipping to Canada or delivery times."
+  },
+  "Q-101": {
+    "decision": "overturned",
+    "reason": "The Ingredients field literally lists 'Tocopherol (Vitamin E)'. The draft repeats that fact and the merchant note cites the same field; the judge's reference to 'the lotion' is a misread of the product type."
+  },
+  "Q-106": {
+    "decision": "overturned",
+    "reason": "The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is not a product fact; the page does not state whether the balm is safe during pregnancy."
+  },
+  "Q-114": {
+    "decision": "overturned",
+    "reason": "The page states Size: 30 g and Price: $20.00 verbatim. 'This one is 30 g and $20.00' repeats those facts and corrects the shopper's 50 ml premise; 'this one' refers to the product the merchant opened, so the judge's objection is not a factual defect."
   }
 }
