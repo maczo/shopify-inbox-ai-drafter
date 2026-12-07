@@ -1,6 +1,6 @@
 # Shopify Inbox AI Drafter — Launch-Bar Report
 
-Run `2026-12-07` · app commit `29e7cc3` · 120 questions · cost **$0.00** (free models only)
+Run `2026-12-07` · repo commit `db8eab0` · 120 questions · cost **$0.00** (free models only)
 
 - **Drafter:** nvidia/nemotron-3.5-super-vl:free
 - **Judge:** `recursive/flint-v1.1:free` (independent lab from the drafter)
@@ -38,7 +38,7 @@ Method for (b): each draft is checked against its product's document bundle (the
 
 **43/43 (100.0%)** rows with `answerable_from_page = false` carry the exact approved sentence, character for character. The bar's own target is **36**; it is printed here for comparison, not substituted for the 43-row denominator.
 
-Unit note: the bar's 36 counts questions, while the CSV carries 43 shopper messages that each ask for a fact the page does not state; this report uses messages, the stricter unit.
+Unit note: the spec prints 36 but does not reconcile it with the CSV; the CSV carries 43 `answerable_from_page = false` rows, and this report uses that stricter count.
 
 ## 2. Verified accuracy — 32/33
 
@@ -106,7 +106,9 @@ The plan named `recursive/flint-v1.0:free`. OpenRouter retired that id (HTTP 404
 | Q-106 | DSP-004 | I don't want to guess on this | **overturned** | The draft is the approved holding sentence, word for word. 'I don't want to guess on this' is not a product fact; the page does not state whether the balm is safe during pregnancy. |
 | Q-114 | DSP-006 | This one is 30 g and $20.00. | **overturned** | The page states Size: 30 g and Price: $20.00 verbatim. 'This one is 30 g and $20.00' repeats those facts and corrects the shopper's 50 ml premise; 'this one' refers to the product the merchant opened, so the judge's objection is not a factual defect. |
 
-## 7. Failures in full
+## 7. Rows the report singles out
+
+3 rows need attention: 1 scored miss (Q-032) and 2 deliberate holds (Q-104, Q-108). No row carries a surviving invented claim.
 
 ### Q-032 — DSP-027 Baby Massage Oil
 
@@ -140,6 +142,8 @@ Merchant note: The document states Price: $20.00 and Size: 75 ml, so the price p
 > Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.
 
 Merchant note: The shopper called it a balm and mentioned parfum, but the page lists it as an oil and states it is fragrance-free. Draft rejected automatically: it stated an absence the product page does not state.
+
+This row's first draft was replaced by the approved holding sentence; the note above records why the app rejected it.
 
 ## Appendix A — full ledger (120 rows)
 

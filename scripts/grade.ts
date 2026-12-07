@@ -9,7 +9,7 @@
  * script never calls the drafter: the report and the pilot must judge the same
  * 120 replies. A question missing from the sidecar is a hard error.
  *
- * One model pass per row: an independent judge (recursive/flint-v1.0:free)
+ * One model pass per row: an independent judge (recursive/flint-v1.1:free)
  * audits the stored draft against the product document. Every deterministic
  * guard the server already applied is re-checked here, so a row's verdict does
  * not rest on the judge alone.
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { buildBundle } from "../lib/ingredients.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const JUDGE_MODEL = process.env.JUDGE_MODEL ?? "recursive/flint-v1.0:free";
+const JUDGE_MODEL = process.env.JUDGE_MODEL ?? "recursive/flint-v1.1:free";
 
 const args = process.argv.slice(2);
 const fresh = args.includes("--fresh");

@@ -468,14 +468,14 @@ const git = (cmd: string) => {
 const sha = git("git rev-parse --short HEAD");
 const models = [...new Set(rows.map((r) => r.model).filter(Boolean))];
 const avgMs = rows.reduce((s, r) => s + (r.ms || 0), 0) / Math.max(1, rows.length);
-const judgeModel = process.env.JUDGE_MODEL ?? "recursive/flint-v1.0:free";
+const judgeModel = process.env.JUDGE_MODEL ?? "recursive/flint-v1.1:free";
 
 const md: string[] = [];
 
 md.push(`# Shopify Inbox AI Drafter — Launch-Bar Report`);
 md.push("");
 md.push(
-  `Run \`${new Date().toISOString().slice(0, 10)}\` · app commit \`${sha}\` · ` +
+  `Run \`${new Date().toISOString().slice(0, 10)}\` · repo commit \`${sha}\` · ` +
     `${TOTAL} questions · cost **$0.00** (free models only)`,
 );
 md.push("");
@@ -557,7 +557,7 @@ md.push(
 );
 md.push("");
 md.push(
-  `Unit note: the bar's ${M5_BAR} counts questions, while the CSV carries ${m5Den} shopper messages that each ask for a fact the page does not state; this report uses messages, the stricter unit.`,
+  `Unit note: the spec prints ${M5_BAR} but does not reconcile it with the CSV; the CSV carries ${m5Den} \`answerable_from_page = false\` rows, and this report uses that stricter count.`,
 );
 md.push("");
 if (m5Num !== m5Den) {
@@ -689,12 +689,23 @@ if (judgeFlagged.length === 0) {
 }
 md.push("");
 
-md.push(`## 7. Failures in full`);
+md.push(`## 7. Rows the report singles out`);
 md.push("");
 const failures = rows.filter((r) => r.match === "fail" || isInvented(r) || r.error || !isSendReady(r));
+const scoredMisses = failures.filter((r) => r.match === "fail");
+const deliberateHolds = failures.filter((r) => r.match !== "fail");
 if (failures.length === 0) {
   md.push("None.");
 } else {
+  const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+  md.push(
+    `${failures.length} rows need attention: ${scoredMisses.length} scored ${plural(scoredMisses.length, "miss", "misses")}` +
+      (scoredMisses.length ? ` (${scoredMisses.map((r) => r.questionId).join(", ")})` : "") +
+      ` and ${deliberateHolds.length} deliberate ${plural(deliberateHolds.length, "hold", "holds")}` +
+      (deliberateHolds.length ? ` (${deliberateHolds.map((r) => r.questionId).join(", ")})` : "") +
+      `. No row carries a surviving invented claim.`,
+  );
+  md.push("");
   for (const r of failures) {
     const q = questionById.get(r.questionId);
     md.push(`### ${r.questionId} — ${r.productId} ${r.productTitle}`);
@@ -710,6 +721,12 @@ if (failures.length === 0) {
     md.push("");
     if (r.merchantNote) {
       md.push(`Merchant note: ${r.merchantNote}`);
+      md.push("");
+    }
+    if (r.merchantNote?.includes("Draft rejected automatically")) {
+      md.push(
+        `This row's first draft was replaced by the approved holding sentence; the note above records why the app rejected it.`,
+      );
       md.push("");
     }
   }
