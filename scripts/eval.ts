@@ -1,10 +1,14 @@
 /**
- * Runs the hand-verified golden set against the running app.
+ * Optional live check of the hand-verified golden set against a running app.
  *
  *   npm run dev            # in one terminal
- *   npm run eval           # in another
- *   npm run eval -- --limit=10
+ *   npm run eval -- --limit=10   # in another
  *   npm run eval -- --resume
+ *
+ * This drafts fresh replies through POST /api/inbox/draft, so every row costs a
+ * model call and records a real `ai_draft_created` event. The store must be the
+ * one the flag is on for. The measured launch report does not use this script:
+ * `grade.ts` judges the replay's own stored drafts instead.
  *
  * The full 120-row sheet is NOT used here on purpose — most of its labels do
  * not match the product sheet. See docs/eval-sheet-issues.md.
@@ -15,6 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const STORE = process.env.PILOT_STORE_ID ?? "inbox-ai-dev-store";
 
 const args = process.argv.slice(2);
 const limitArg = args.find((a) => a.startsWith("--limit="));
@@ -81,12 +86,12 @@ for (const row of rows) {
   }
 
   try {
-    const res = await fetch(`${BASE}/api/draft`, {
+    const res = await fetch(`${BASE}/api/inbox/draft`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        productId: row.productId,
-        message: question.text,
+        questionId: row.questionId,
+        storeId: STORE,
       }),
     });
     const data = (await res.json()) as {
