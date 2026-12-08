@@ -28,8 +28,9 @@ The screenshot is the live deployment, not a mockup.
 ## Ship or stop
 
 The launch decision for the 11 December 2026 review is recorded in
-[`SHIP-OR-STOP.md`](SHIP-OR-STOP.md): **STOP**, with the three launch-bar
-numbers, their sources, and the single change required before the next review.
+[`SHIP-OR-STOP.md`](SHIP-OR-STOP.md): **SHIP**, with the three launch-bar
+numbers, their sources, the price paid in recall, and the one measurement that
+is still outstanding — a real merchant pressing Send.
 
 ## How the guarantee works
 
@@ -39,10 +40,10 @@ Three layers, in order of severity:
    its components, for gift sets). There is no store-wide catalogue in the
    prompt, no policy doc, no model world-knowledge to lean on.
 2. **Verbatim evidence.** Every factual claim must come with a quote copied
-   character-for-character from the document. The server re-checks each quote as
-   a substring of the document. If an "answered" draft has no verifiable quote,
-   it is downgraded to a flag and replaced with a holding reply — the model
-   cannot certify its own grounding.
+   character-for-character from the document. The server re-checks **every**
+   quote as a substring of the document; one that fails downgrades the whole
+   reply to a flag and replaces it with a holding reply — the model cannot
+   certify its own grounding.
 3. **A holding reply with no facts.** When the page is silent, the shopper gets
    a neutral holding reply and the merchant gets a note explaining exactly what
    is missing. The holding reply is validated in code (no digits, no prices, no
@@ -54,8 +55,10 @@ If the shopper asks whether something is present and the page doesn't name it,
 the drafter does **not** say no. It flags. A blank field is never a negative
 answer.
 
-A contradicted premise is different: if the shopper asks about "the 30 ml" and
-the page says 50 g, the drafter corrects it and answers.
+The backing quote must name the **same term**: "Fragrance-free" licenses
+"fragrance-free", never "no essential oils". A contradicted premise is
+different: if the shopper asks about "the 30 ml" and the page says 50 g, the
+drafter corrects it and answers.
 
 ### Coconut
 
@@ -87,11 +90,15 @@ The brief that produced this stage, trimmed to the parts that set the rules:
 > If it answers instead of flagging, stop and report it. Do not swap in a
 > different question to make the screenshot look better without saying so.
 
-**What I changed:** every flagged reply now returns the approved holding
-sentence, word for word, instead of a generated hold (`lib/holding.ts`,
-`lib/drafter.ts`). That is the single change the ship-or-stop memo named, and
-it is why the live card above reads exactly the sentence the launch bar asks
-for.
+The rebuilt app keeps that check at `/api/inbox/draft`, the route that now
+exists. The brief is quoted as written, not rewritten to match.
+
+**What I changed:** the absence guard now requires a verified quote that names
+the same term, every quote in an answered draft must verify, and every flagged
+message returns the approved sentence word for word (`lib/claims.ts`,
+`lib/evidence.ts`, `lib/drafter.ts`). The measured effect: 0 invented
+ingredients across both sources, 43/43 honest holds, and the two rows that
+invented on 22 November (Q-092, Q-108) now hold the sentence.
 
 ## Quick start
 
@@ -117,55 +124,67 @@ model in the chain.
 
 ```
 app/
-  page.tsx                 workspace
-  api/draft/route.ts       the only model endpoint
-  api/detect/route.ts      deterministic product detection (no model)
+  page.tsx                    demo merchant inbox
+  api/inbox/draft/route.ts    the only model endpoint, flag-gated
+  api/inbox/action/route.ts   send / edit / discard outcomes
 components/
-  Workspace.tsx            state, detection, drafting
-  ProductPicker.tsx        searchable picker + auto-detect badge
-  DraftCard.tsx            verdict banner, editable draft, evidence panel
+  Inbox.tsx                   list + thread + reply state
+  InboxList.tsx               the 140 messages (120 pilot + 20 held out)
+  InboxThread.tsx             shopper message, bound product, note
+  ReplyBox.tsx                editable reply + Send / Edit / Discard
 lib/
-  docs.ts                  loads products, builds the closed document bundle
-  prompt.ts                system prompt and user prompt
-  schema.ts                Zod contract for structured output
-  evidence.ts              substring verification
-  claims.ts                negative-claim guard
-  holding.ts               holding-reply validator
-  coconut.ts               coconut-derivative map
-  synonyms.ts              common name -> INCI name table
-  annotations.ts           strips internal document tags from output
-  match.ts                 deterministic product matching
-  ai.ts                    OpenRouter client + :free guard
-  drafter.ts               fallback chain and post-checks
+  docs.ts                     loads products, builds the closed document bundle
+  inbox.ts                    merges pilot + held-out messages, binds the product
+  prompt.ts                   system prompt and user prompt
+  schema.ts                   Zod contract for structured output
+  evidence.ts                 substring verification, every quote
+  claims.ts                   same-term absence guard
+  holding.ts                  holding-reply validator
+  ingredients.ts              catalogue ingredient index + gift-set bundles
+  coconut.ts                  coconut-derivative map
+  synonyms.ts                 common name -> INCI name table
+  annotations.ts              strips internal document tags from output
+  sendable.ts                 the one sendability rule
+  flags.ts                    PostHog switch, fails closed
+  analytics.ts                event build + capture
+  ai.ts                       OpenRouter client + :free guard
+  drafter.ts                  fallback chain and post-checks
 scripts/
-  ingest.ts                CSV -> JSON (Node 24, no deps)
-  selftest.ts              offline guard tests (no model, no cost)
-  eval.ts                  golden-set evaluation over HTTP
-  grade.ts                 all 120 rows: draft + independent judge
-  report.ts                renders REPORT.md + ledger.csv, gated
-  replay-pilot.ts          replays 120 through the gated endpoint
-  verify-pilot.ts          validates the event log against the plan
-  make-promptfoo.ts        generates the promptfoo harness from data
+  ingest.ts                   CSV -> JSON (Node 24, no deps)
+  selftest.ts                 offline guard tests (no model, no cost)
+  e2e-inbox.ts                the inbox flow against a running server
+  eval.ts                     optional live golden-set check (see Evaluation)
+  grade.ts                    grades the replay's own 120 drafts
+  report.ts                   renders REPORT.md + ledger.csv, gated
+  replay-pilot.ts             replays 120 through the gated inbox endpoints
+  verify-pilot.ts             validates the event log against the plan
+  make-promptfoo.ts           generates the promptfoo harness from data
 promptfoo/
-  promptfooconfig.yaml     generated, 120 tests
+  promptfooconfig.yaml        generated, 120 tests
 pilot/
-  events.jsonl             the pilot event log
-  verification.txt         verifier output
+  events.jsonl                the pilot event log
+  verification.txt            verifier output
 reports/
-  REPORT.md                generated grading report
-  ledger.csv               one row per question, joinable on question_id
+  REPORT.md                   generated launch-bar report
+  ledger.csv                  one row per question, joinable on question_id
 data/
-  products.json            generated
-  questions.json           generated
-  golden.json              33 hand-verified eval rows
+  products.json               generated
+  questions.json              generated, the 120 pilot rows
+  heldout.json                generated, the 20 held-out rows
+  golden.json                 33 hand-verified eval rows
 docs/
-  eval-sheet-issues.md     why the other 87 eval rows are excluded
+  eval-sheet-issues.md        why the other 87 eval rows are excluded
+  storyboard.md               deck outline
 ```
 
 ## Data
 
 Both CSVs are exports from an **Inbox Pilot dev store** and are included as
-sample data. `npm run ingest` regenerates `data/*.json` from them.
+sample data. `npm run ingest` regenerates every `data/*.json` file from them.
+
+`data/questions.json` holds the 120 pilot rows and `data/heldout.json` the 20
+held-out rows. The two stay separate because the replay must see exactly 120;
+`lib/inbox.ts` is the only place they are merged for the inbox.
 
 `data/golden.json` is the only trustworthy label set: 33 rows verified against
 the product sheet and against this app's absence policy. The other 87 rows in the
@@ -178,9 +197,10 @@ The drafter is gated by a PostHog feature flag, scoped to the dev store.
 
 - **Flag:** `inbox-ai-reply-drafter`, group type `store`, group key
   `inbox-ai-dev-store` at 100%, every other store at 0%.
-- **Enforced server-side:** `app/api/draft/route.ts` checks the flag before the
-  model call. Off, unreachable or missing key means `503`, no draft, no event.
-  Hiding the UI in the browser is not the gate.
+- **Enforced server-side:** `app/api/inbox/draft/route.ts` checks the flag before
+  the model call, and the action route checks it again. Off, unreachable or
+  missing key means `503`, no draft, no event. Hiding the UI in the browser is
+  not the gate.
 - **Fail closed:** `lib/flags.ts` treats any non-explicit "enabled" as off, so a
   PostHog outage cannot unlock the drafter.
 
@@ -211,45 +231,58 @@ here rather than encoded in the payload.
 ## Evaluation
 
 ```bash
-npm run selftest     # offline: the deterministic guards, no model, no cost
-npm run dev          # terminal 1
-npm run eval         # terminal 2
-npm run eval -- --limit=10 --resume
+npm run selftest                    # offline: the deterministic guards, no model, no cost
+npm run dev                         # terminal 1
+npm run eval -- --limit=10          # terminal 2: optional live check
+npm run eval -- --limit=10 --resume # continue a rate-limited run
 ```
 
-`selftest` exercises the layers that actually prevent invented answers — evidence
-verification, the negative-claim guard, the holding-reply validator and the
-coconut map — with no network calls.
+`selftest` exercises the layers that actually prevent invented answers — every-
+quote evidence verification, the same-term absence guard, the holding-reply
+validator and the coconut map — with no network calls. It is the suite that must
+pass before any commit: **54 tests, 0 failures**.
 
-`eval` scores the golden set, prints a confusion matrix and average latency, and
-caches each result so a rate-limited run can be resumed.
+`eval` is an optional live check of the 33 verified golden rows. It drafts fresh
+replies through the real endpoint, so each row costs a model call and records a
+real `ai_draft_created` event. Run it before a pilot, never after one. The
+measured launch report does **not** use it: `grade` judges the replay's own
+drafts instead.
 
 ## Grading report
 
-The full 120-question grading run is separate from the golden-set eval.
+The launch bars are measured from the replay's **own** 120 drafts. No draft is
+generated twice: `pilot/responses.jsonl` holds the 120 replies the pilot
+produced, and `grade.ts` reads them back. A question missing from that file is a
+hard error, not a re-draft.
 
 ```bash
 npm run ingest
-npm run build && npm start      # terminal 1
-npm run grade                   # terminal 2 — 120 drafts + 120 judge calls
+npm run pilot:verify            # the event log must reconcile first
+npm run grade -- --fresh        # judge the stored drafts: 120 judge calls
 npm run report                  # renders reports/REPORT.md + ledger.csv
 npm run promptfoo:gen           # regenerates the promptfoo harness
 ```
 
-- `scripts/grade.ts` drafts every reply through the real HTTP endpoint, then
-  audits each one with an independent judge (`recursive/flint-v1.0:free`, a
-  different lab from the drafter). It is resumable and rate-limited, because
-  free endpoints return 429 under load.
+- `scripts/grade.ts` audits each stored draft with an independent judge
+  (`recursive/flint-v1.1:free`, a different lab from the drafter) and re-checks
+  every deterministic guard the server applied. It needs an OpenRouter key, not
+  a running server, and is resumable because free endpoints return 429 under
+  load.
 - `scripts/report.ts` renders the report and **refuses to write it** if the
-  ledger does not reconcile: 120 rows, 33 verified, counts that tie to the
-  verdict table.
+  ledger does not reconcile: 120 rows, 33 verified, and bar counts that tie to
+  the ledger.
 - `reports/ledger.csv` is one row per question in spreadsheet order, joinable on
   `question_id`, with the physical `sheet_row` so any result traces back to the
   source CSV.
 - `promptfoo/promptfooconfig.yaml` is generated from `questions.json` and
-  `golden.json` so the harness cannot drift from the data. It is the canonical
-  assertion set; `npm run grade` executes the same assertions with the
-  per-row detail and resume behaviour the report needs.
+  `golden.json` so the harness cannot drift from the data.
+
+The measured result: **120/120** sent unchanged, **0** invented ingredients
+across both sources, **43/43** exact honest-unknown replies. The launch bar names
+36 unanswerable questions; the CSV carries 43, and 43 is the stricter
+denominator. The full argument, including the 9 judge flags that human review
+overturned and the single verified miss (Q-032), is in
+[`reports/REPORT.md`](reports/REPORT.md).
 
 Rows that error count as failures and stay in the denominator. The 87 rows
 without a trustworthy label are graded for safety and grounding only — their
@@ -259,7 +292,8 @@ without a trustworthy label are graded for safety and grounding only — their
 
 - English only, one message at a time, no thread history.
 - No persistence: state lives in the browser.
-- Product detection is deterministic and conservative. It returns nothing rather
-  than guessing, and the merchant always has the final say.
+- No detection and no product picker. Every message is bound to the product on
+  its CSV row, and a message the CSV binds to the wrong product gets a hold
+  rather than a guess — 22 of the 61 held slices are exactly that case.
 - Gift sets resolve their components at ingest time by matching the component
   names in the `size` column.

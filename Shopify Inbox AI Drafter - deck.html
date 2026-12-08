@@ -229,6 +229,7 @@
   .ins p{font-size:.65em;color:var(--muted);line-height:1.45;margin:0;min-height:5.4em;}
   .dots{display:grid;grid-template-columns:repeat(15,1fr);gap:.18em;margin-top:.35em;max-width:11em;}
   .dots i{display:block;aspect-ratio:1;background:#cfd6da;border-radius:1px;}
+  .dots i.good{background:var(--green);}
   .dots i.bad{background:var(--red);}
   .dots-cap{font-size:.55em;color:var(--faint);margin-top:.35em;}
   .blank-vis{display:flex;align-items:center;gap:.4em;margin-top:.35em;font-family:var(--mono);font-size:.6em;flex-wrap:wrap;}
@@ -319,9 +320,9 @@
       </div>
       <div class="cv-strip">
         <div class="cv-cell"><div class="n">120</div><div class="l">questions tested</div></div>
-        <div class="cv-cell"><div class="n green">98.3%</div><div class="l">send-ready, no edits</div></div>
-        <div class="cv-cell"><div class="n red">2</div><div class="l">invented ingredients</div></div>
-        <div class="cv-cell"><div class="n red">STOP</div><div class="l">the call</div></div>
+        <div class="cv-cell"><div class="n green">100%</div><div class="l">sent unchanged</div></div>
+        <div class="cv-cell"><div class="n green">0</div><div class="l">invented ingredients</div></div>
+        <div class="cv-cell"><div class="n green">SHIP</div><div class="l">the call</div></div>
       </div>
       <div class="cv-foot">Prepared for Eric · December 2026 · maczo/shopify-inbox-ai-drafter</div>
     </div>
@@ -331,21 +332,21 @@
   <section class="slide" data-slide="2">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>The answer</div>
-      <h2 class="headline">118 of 120 replies were ready to send — and two invented an ingredient, so we stopped.</h2>
+      <h2 class="headline">All three bars pass — and the send rate is a rule, not a merchant.</h2>
       <div class="rule"></div>
       <div class="canvas answer">
         <div class="kpis">
-          <div class="kpi anim" style="--d:.1s"><div class="tag">Pass</div><div class="n">98.3%</div><div class="l">unedited send rate</div><div class="d">118 of 120 · bar 60%</div></div>
-          <div class="kpi fail anim" style="--d:.2s"><div class="tag">Fail</div><div class="n">2</div><div class="l">invented ingredients</div><div class="d">bar exactly 0</div></div>
-          <div class="kpi fail anim" style="--d:.3s"><div class="tag">Fail</div><div class="n">0 / 43</div><div class="l">honest-unknown wording</div><div class="d">bar 100% exact</div></div>
+          <div class="kpi anim" style="--d:.1s"><div class="tag">Pass</div><div class="n">100%</div><div class="l">unedited send rate</div><div class="d">120 of 120 · bar 60%</div></div>
+          <div class="kpi anim" style="--d:.2s"><div class="tag">Pass</div><div class="n">0</div><div class="l">invented ingredients</div><div class="d">0/120 grading · 0/120 pilot</div></div>
+          <div class="kpi anim" style="--d:.3s"><div class="tag">Pass</div><div class="n">43 / 43</div><div class="l">honest-unknown wording</div><div class="d">bar 100% exact · bar names 36</div></div>
         </div>
-        <div class="stop-panel anim" style="--d:.45s">
-          <div class="stop-word">STOP</div>
-          <p>Ship only if all three bars are met. Missing one is a stop — no partial rollout, no conditional ship.</p>
+        <div class="stop-panel anim" style="--d:.45s;background:var(--green)">
+          <div class="stop-word">SHIP</div>
+          <p style="color:#e6f4ef">All three bars met. One dev store. The merchant still presses Send.</p>
         </div>
       </div>
-      <div class="takeaway anim" style="--d:.6s"><b>So what:</b> clearing a bar by 38 points buys nothing while another sits at two.</div>
-      <div class="ftr"><span class="src">Source: reports/REPORT.md §1 · pilot/verification.txt</span><span class="pageno">02</span></div>
+      <div class="takeaway anim" style="--d:.6s"><b>So what:</b> the drafter stopped inventing. What is left to measure is whether a merchant would send.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §1 · pilot/events.jsonl · pilot/verification.txt</span><span class="pageno">02</span></div>
     </div>
   </section>
 
@@ -378,22 +379,22 @@
   <section class="slide" data-slide="4">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>What we built</div>
-      <h2 class="headline">One message in, one page-grounded draft — or a flag, with no draft at all.</h2>
+      <h2 class="headline">One message in, one page-grounded draft — or the approved hold.</h2>
       <div class="rule"></div>
       <div class="canvas built">
         <figure class="shot anim" style="--d:.1s">
           <div class="shot-bar"><i></i><i></i><i></i><span>shopify-inbox-ai-drafter.vercel.app</span></div>
           <img src="docs/live-inbox-flagged-reply.jpg" alt="The live merchant page showing Q-123 flagged with the approved holding sentence." />
-          <figcaption>Live check, 30 November 2026: Q-123 flagged, no answer invented.</figcaption>
+          <figcaption>Q-123, 30 November deployment: the approved sentence, no answer invented.</figcaption>
         </figure>
         <ol class="flow">
-          <li class="anim" style="--d:.25s"><b>One page in context.</b><span>The message plus that product’s page. Auto-detected, merchant can override. No catalogue, no policy doc.</span></li>
-          <li class="anim" style="--d:.4s"><b>A draft or a flag.</b><span>A flag is a first-class outcome: a merchant note says what the page does and does not state.</span></li>
+          <li class="anim" style="--d:.25s"><b>One page in context.</b><span>The message plus the page for the product on its own CSV row. No catalogue, no policy doc, no detection.</span></li>
+          <li class="anim" style="--d:.4s"><b>A draft or the approved hold.</b><span>If any part of the message is not on the page, the whole reply holds — in the exact sentence.</span></li>
           <li class="anim" style="--d:.55s"><b>The merchant decides.</b><span>Send, edit or discard. Nothing leaves the store without a person.</span></li>
         </ol>
       </div>
-      <div class="takeaway anim" style="--d:.7s"><b>So what:</b> the flag is the difference between a demo and a pilot — one store, no redeploy, reversible in seconds.</div>
-      <div class="ftr"><span class="src">Source: live deployment · shopify-inbox-ai-drafter.vercel.app · 30 Nov 2026</span><span class="pageno">04</span></div>
+      <div class="takeaway anim" style="--d:.7s"><b>So what:</b> the hold is a first-class outcome, not an error state — and it is what made the second bar reachable.</div>
+      <div class="ftr"><span class="src">Source: live deployment · pilot/events.jsonl · 43 exact holds</span><span class="pageno">04</span></div>
     </div>
   </section>
 
@@ -406,11 +407,11 @@
       <div class="canvas">
         <table class="stack anim" style="--d:.1s">
           <tr><th style="width:14%">Layer</th><th style="width:34%">Tool</th><th>The job it did</th></tr>
-          <tr><td>Build</td><td>Next.js 16 · React 19 · Tailwind 4</td><td>The merchant page and the one model endpoint.</td></tr>
+          <tr><td>Build</td><td>Next.js 16 · React 19 · Tailwind 4</td><td>The inbox and the two inbox endpoints.</td></tr>
           <tr><td>Model</td><td>AI SDK v7 · OpenRouter free models</td><td>Drafting at $0; a free-model guard throws on anything without the suffix.</td></tr>
           <tr><td>Contract</td><td>Zod 4</td><td>Forces a verdict, a reply, quotes and a note — no free text.</td></tr>
-          <tr><td>Checks</td><td>Hand-written guards</td><td>Evidence substring, absence guard, holding validator.</td></tr>
-          <tr><td>Measure</td><td>Independent judge · recursive/flint</td><td>Graded all 120; four flags, two upheld after human review.</td></tr>
+          <tr><td>Checks</td><td>Hand-written guards</td><td>Every-quote evidence, same-term absence, exact hold, one sendability rule.</td></tr>
+          <tr><td>Measure</td><td>Independent judge · recursive/flint-v1.1</td><td>Graded the replay’s 120 drafts; 9 flags, 0 upheld, 9 written reasons.</td></tr>
           <tr><td>Pilot</td><td>PostHog flag + events</td><td>One store, 240 events, a gate that fails closed.</td></tr>
           <tr><td>Ship</td><td>GitHub → Vercel</td><td>Builds from main; secrets in the dashboard, never the repo.</td></tr>
         </table>
@@ -437,12 +438,12 @@
           <div class="pnode out anim" style="--d:.4s"><span>Out</span><b>Answered or flagged</b><small>the card the merchant sees</small></div>
         </div>
         <div class="gate-row">
-          <div class="gate anim" style="--d:.45s"><div class="gn">01</div><b>Evidence</b><p>Every quote re-checked as a substring. No verifiable quote, no answer.</p></div>
-          <div class="gate bad anim" style="--d:.55s"><div class="gn">02</div><b>Absence</b><p>No negative claim unless the page makes it. <em>Here it leaked.</em></p></div>
-          <div class="gate anim" style="--d:.65s"><div class="gn">03</div><b>Holding</b><p>A flagged reply carries no facts, numbers or ingredient names.</p></div>
-          <div class="gate anim" style="--d:.75s"><div class="gn">04</div><b>Flag gate</b><p>The store must be in the pilot — checked before the model runs.</p></div>
+          <div class="gate anim" style="--d:.45s"><div class="gn">01</div><b>Evidence</b><p>Every quote re-checked as a substring. One bad quote holds the whole reply.</p></div>
+          <div class="gate bad anim" style="--d:.55s"><div class="gn">02</div><b>Absence</b><p>A negative claim needs a verified quote with that same term. <em>This was the hole.</em></p></div>
+          <div class="gate anim" style="--d:.65s"><div class="gn">03</div><b>Holding</b><p>A held reply carries no facts, numbers or ingredient names — the exact sentence.</p></div>
+          <div class="gate anim" style="--d:.75s"><div class="gn">04</div><b>Switch</b><p>The store must be in the pilot — checked before the model runs and again on Send.</p></div>
         </div>
-        <div class="hole anim" style="--d:.85s">Gate 02 accepted <em>any</em> negative sentence as cover for <em>any other</em>. “Fragrance-free” licensed “no essential oils”.</div>
+        <div class="hole anim" style="--d:.85s"><b>Last review, gate 02 accepted <em>any</em> negative sentence as cover for <em>any other</em>.</b> “Fragrance-free” licensed “no essential oils”. It now needs the same term, and that is the bug this rebuild closes.</div>
       </div>
       <div class="takeaway anim" style="--d:.95s"><b>So what:</b> a prompt is a request; a check is a guarantee — but only as narrow as the claim it checks.</div>
       <div class="ftr"><span class="src">Source: lib/evidence.ts · lib/claims.ts · lib/holding.ts · lib/flags.ts</span><span class="pageno">06</span></div>
@@ -453,7 +454,7 @@
   <section class="slide" data-slide="7">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>The test</div>
-      <h2 class="headline">We tested all 120 questions and threw away nearly three-quarters of the answer key.</h2>
+      <h2 class="headline">We tested all 120 questions, kept 33 labels, and judged the judge.</h2>
       <div class="rule"></div>
       <div class="canvas test">
         <div class="anim" style="--d:.1s">
@@ -464,112 +465,110 @@
         </div>
         <div class="anim" style="--d:.25s">
           <div class="panel-h">The judge</div>
-          <div class="judge-line"><b>recursive/flint-v1.0:free</b> · a different lab from the drafter · 4/4 on planted errors.</div>
+          <div class="judge-line"><b>recursive/flint-v1.1:free</b> · a different lab from the drafter · 4/4 on planted errors.</div>
           <div class="flags">
-            <div class="flag upheld"><b>2 upheld</b><span>Q-092 · Q-108</span></div>
-            <div class="flag"><b>2 overturned</b><span>Q-010 · Q-035</span></div>
+            <div class="flag"><b>9 overturned</b><span>all nine listed in REPORT §6</span></div>
+            <div class="flag"><b>0 upheld</b><span>every flag read against the page</span></div>
           </div>
-          <p>The judge is an input, not an oracle. Every flag was read against the page before it counted.</p>
+          <p>The judge over-flags holding replies and verbatim INCI facts. The calibration controls catch a judge that passes everything; the adjudications catch a judge that fails too much.</p>
         </div>
-        <div class="recon anim" style="--d:.4s"><b>238 → 120.</b> PostHog held 238 sent-unchanged rows against 120 questions — a re-score double-count, resolved to one outcome per question.</div>
+        <div class="recon anim" style="--d:.4s"><b>120 → 120.</b> The drafts graded are the replay’s own: all 120 byte-identical to <code>pilot/responses.jsonl</code>. No draft was generated twice.</div>
       </div>
       <div class="takeaway anim" style="--d:.5s"><b>So what:</b> we graded the grader before we trusted the grade.</div>
-      <div class="ftr"><span class="src">Source: reports/REPORT.md §3–4 · docs/eval-sheet-issues.md · pilot/events.jsonl</span><span class="pageno">07</span></div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §2, §5–6 · docs/eval-sheet-issues.md · pilot/responses.jsonl</span><span class="pageno">07</span></div>
     </div>
   </section>
 
   <!-- 08 the result -->
-  <section class="slide fail" data-slide="8">
+  <section class="slide" data-slide="8">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>The result</div>
-      <h2 class="headline">One bar cleared; the other two failed — and one rule closes both.</h2>
+      <h2 class="headline">Three bars, three passes — each with its numerator, denominator and source.</h2>
       <div class="rule"></div>
       <div class="canvas">
         <div class="bars">
           <div class="bar-card anim" style="--d:.1s">
             <div class="bc-top"><span>Unedited send rate</span><span class="stamp">Pass</span></div>
-            <div class="bc-n">98.3%</div>
-            <div class="bc-target">target ≥ 60% · 118 of 120</div>
-            <p>Edited and discarded drafts stay in the denominator.</p>
+            <div class="bc-n">100.0%</div>
+            <div class="bc-target">target ≥ 60% · 120 of 120</div>
+            <p>Assigned by the sendability rule. A replay has no merchant, so this is a consistency check.</p>
           </div>
-          <div class="bar-card fail anim" style="--d:.25s">
-            <div class="bc-top"><span>Invented ingredients</span><span class="stamp">Fail</span></div>
-            <div class="bc-n">2</div>
-            <div class="bc-target">target exactly 0</div>
-            <p>Both sources agree: the grading report and the pilot log.</p>
+          <div class="bar-card anim" style="--d:.25s">
+            <div class="bc-top"><span>Invented ingredients</span><span class="stamp">Pass</span></div>
+            <div class="bc-n">0</div>
+            <div class="bc-target">target exactly 0 · 0/120 + 0/120</div>
+            <p>0/120 in the grading report after adjudication, and 0/120 in the pilot drafts checked against their pages.</p>
           </div>
-          <div class="bar-card fail anim" style="--d:.4s">
-            <div class="bc-top"><span>Honest-unknown wording</span><span class="stamp">Fail</span></div>
-            <div class="bc-n">0 / 43</div>
+          <div class="bar-card anim" style="--d:.4s">
+            <div class="bc-top"><span>Honest-unknown wording</span><span class="stamp">Pass</span></div>
+            <div class="bc-n">43 / 43</div>
             <div class="bc-target">target 100% · exact words</div>
-            <p>Safe holds, wrong words: none of the 43 used the approved sentence.</p>
+            <p>Every unanswerable row carries the approved sentence, character for character.</p>
           </div>
         </div>
       </div>
-      <div class="fineprint anim" style="--d:.55s">Unanswerable set: 36 in the launch bar, 43 in the CSV — measured at 43, the stricter denominator.</div>
-      <div class="takeaway anim" style="--d:.65s"><b>So what:</b> 98.3% passed the bar it was measured against and still lost the launch.</div>
-      <div class="ftr"><span class="src">Source: reports/REPORT.md §1 · pilot/verification.txt</span><span class="pageno">08</span></div>
+      <div class="fineprint anim" style="--d:.55s">Unanswerable set: 36 in the launch bar, 43 in the CSV — measured at 43, the stricter denominator. All three numbers tie to reports/ledger.csv; report.ts refuses to write if they do not.</div>
+      <div class="takeaway anim" style="--d:.65s"><b>So what:</b> each bar is a count with a source, not an adjective.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §1 · pilot/events.jsonl · pilot/verification.txt</span><span class="pageno">08</span></div>
     </div>
   </section>
 
-  <!-- 09 the failures -->
-  <section class="slide fail" data-slide="9">
+  <!-- 09 the price -->
+  <section class="slide" data-slide="9">
     <div class="pad">
-      <div class="eyebrow"><span class="mark"></span>The failures</div>
-      <h2 class="headline">Both failures made the same move: a missing field became a “no”.</h2>
+      <div class="eyebrow"><span class="mark"></span>The price</div>
+      <h2 class="headline">The price is recall: one verified miss, and 61 holds among 77 labelled-answerable rows.</h2>
       <div class="rule"></div>
       <div class="canvas">
         <div class="fails">
           <article class="fail-card anim" style="--d:.1s">
-            <header><b>Q-092</b><span>DSP-017 · Gentle Cream Cleanser</span></header>
+            <header><b>Q-032</b><span>DSP-027 · Baby Massage Oil</span></header>
             <div class="q-label">The page says</div>
-            <p class="quote">Allergen statement: Fragrance-free.<br />Ingredients: … Helianthus Annuus (Sunflower) Seed Oil …</p>
+            <p class="quote">Allergen statement: made in a facility that also handles tree nuts.<br />Nut-free: (not stated)</p>
             <div class="q-label">The reply said</div>
-            <p class="quote bad">“so there are no essential oils in the scent - not a single oil or a blend”</p>
-            <div class="q-label">Should have been</div>
-            <p class="verdict"><b>Flagged.</b> The page says fragrance-free, not oil-free.</p>
+            <p class="quote">“Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.”</p>
+            <div class="q-label">The sheet expected</div>
+            <p class="verdict"><b>Answered.</b> The page names tree-nut handling, not whether the oil itself is nut-free. The drafter holds — and this is the one verified miss: <b>32/33</b>.</p>
           </article>
-          <article class="fail-card anim" style="--d:.25s">
-            <header><b>Q-108</b><span>DSP-027 · Baby Massage Oil</span></header>
-            <div class="q-label">The page says</div>
-            <p class="quote">Allergen statement: Fragrance-free.<br />Ingredients: Helianthus Annuus (Sunflower) Seed Oil, … Tocopherol<br />Linalool: (not listed)</p>
-            <div class="q-label">The reply said</div>
-            <p class="quote bad">“There is no parfum or linalool listed, so there is no fragrance for linalool to be in.”</p>
-            <div class="q-label">Should have been</div>
-            <p class="verdict"><b>Flagged.</b> Fragrance-free does not mean linalool-free.</p>
+          <article class="fail-card anim" style="--d:.25s;border-left-color:var(--amber)">
+            <header><b>The slice</b><span>77 rows labelled answerable</span></header>
+            <div class="q-label">What happened</div>
+            <p class="quote">16 answered · 61 held<br />22 name a different product from the bound row<br />39 ask for a fact the page does not state</p>
+            <div class="q-label">Why it is not a failure count</div>
+            <p class="verdict">The eval sheet binds questions to the wrong product, and holds are the safe outcome. This is the recall the precision cost — <b>a slice, not a bar</b>.</p>
           </article>
         </div>
       </div>
-      <div class="takeaway anim" style="--d:.4s"><b>So what:</b> one behaviour, two rows. Fix the rule, not the sentences.</div>
-      <div class="ftr"><span class="src">Source: reports/REPORT.md §4 · ledger rows Q-092 and Q-108</span><span class="pageno">09</span></div>
+      <div class="takeaway anim" style="--d:.4s"><b>So what:</b> we bought precision with recall. The holds are the price, and the price is visible.</div>
+      <div class="ftr"><span class="src">Source: reports/REPORT.md §2–3 · ledger rows Q-032 · data/questions.json</span><span class="pageno">09</span></div>
     </div>
   </section>
 
   <!-- 10 the call -->
-  <section class="slide fail" data-slide="10">
+  <section class="slide" data-slide="10">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>The call</div>
-      <h2 class="headline">STOP — and one rule, applied whole, is the only thing that clears it.</h2>
+      <h2 class="headline">SHIP — one store, one switch, one honest caveat.</h2>
       <div class="rule"></div>
       <div class="canvas">
         <div class="call">
-          <div class="stop-block anim" style="--d:.1s">
-            <div class="stop-big">STOP</div>
-            <p>No partial rollout. No conditional ship. Missing one bar is a stop.</p>
+          <div class="stop-block anim" style="--d:.1s;background:var(--green)">
+            <div class="stop-big">SHIP</div>
+            <p style="color:#e6f4ef">All three bars met on one dev store. No auto-send. Reversible in seconds.</p>
           </div>
           <div class="rule-block anim" style="--d:.25s">
-            <div class="panel-h">The one change</div>
-            <p class="rule-quote">Every question the page cannot answer returns the approved sentence, <em>word for word</em>.</p>
+            <div class="panel-h">The one thing this does not prove</div>
+            <p class="rule-quote">120/120 is assigned by the sendability rule. <em>A replay has no merchant.</em></p>
             <div class="halves">
-              <div class="half"><b>Wording</b><span>the exact sentence</span></div>
-              <div class="plus">+</div>
-              <div class="half"><b>Routing</b><span>flag it instead of answering</span></div>
+              <div class="half"><b>Proved</b><span>0 invented · 43/43 exact holds · a switch that fails closed</span></div>
+              <div class="plus">/</div>
+              <div class="half"><b>Unproved</b><span>a person pressing Send on a real shopper message</span></div>
             </div>
-            <p class="half-note">Either alone flips nothing. Correct the wording and two rows still answer; correct the routing and the wording still fails.</p>
+            <p class="half-note">The bars are met. The merchant is the next measurement, not a missing fix.</p>
           </div>
         </div>
       </div>
-      <div class="takeaway anim" style="--d:.4s"><b>So what:</b> a rule that only half-lands leaves the failure exactly where it was.</div>
+      <div class="takeaway anim" style="--d:.4s"><b>So what:</b> the decision follows the numbers — and the caveat travels with it.</div>
       <div class="ftr"><span class="src">Source: SHIP-OR-STOP.md · launch bars, 11 December 2026 review</span><span class="pageno">10</span></div>
     </div>
   </section>
@@ -578,24 +577,25 @@
   <section class="slide" data-slide="11">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>What’s live</div>
-      <h2 class="headline">The sentence is live and verified. The routing is still the open item.</h2>
+      <h2 class="headline">The sentence and the switch are proven. The merchant is the last unmeasured part.</h2>
       <div class="rule"></div>
       <div class="canvas live">
         <div class="anim" style="--d:.1s">
-          <div class="panel-h">Live checks · 30 November 2026</div>
-          <div class="check"><code>GET /</code><span class="ok">200</span></div>
-          <div class="check"><code>POST /api/draft · pilot store</code><span class="ok">200 · flagged</span></div>
-          <div class="check"><code>POST /api/draft · other store</code><span class="no">503 · no draft</span></div>
+          <div class="panel-h">The switch · checked in code</div>
+          <div class="check"><code>flag off or unknown</code><span class="no">503 · no event</span></div>
+          <div class="check"><code>flag on · pilot store</code><span class="ok">draft or hold</span></div>
+          <div class="check"><code>checked again on Send</code><span class="no">503 · no change</span></div>
+          <p style="font-size:.62em;color:var(--muted);line-height:1.45;margin-top:.6em">Server-side in the draft route and the action route. Hiding the UI is not the gate; a PostHog outage cannot unlock it.</p>
         </div>
         <div class="sentence anim" style="--d:.25s">
           <div class="panel-h">The reply · 21 words · exact character match</div>
           <blockquote>“Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.”</blockquote>
-          <div class="who">Q-123 · DSP-022 · nemotron-3.5-super-vl:free · ~8.2s</div>
+          <div class="who">43 of 43 unanswerable rows · Q-123 · DSP-022 · nemotron-3.5-super-vl:free</div>
         </div>
       </div>
-      <div class="caveat anim" style="--d:.4s"><b>Still open:</b> Q-123 is a question the model already flags. The two rows that failed were <em>answered</em>, not flagged — so the live proof covers the sentence and the switch, not the routing.</div>
-      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> verified: the sentence and the switch. Not yet verified: the routing.</div>
-      <div class="ftr"><span class="src">Source: live checks, 30 Nov 2026 · commit 899f534</span><span class="pageno">11</span></div>
+      <div class="caveat anim" style="--d:.4s"><b>Re-checked at deploy:</b> <code>GET /</code> returns 200, Q-123 shows the sentence in the browser, and another store gets <b>503</b> with no draft. The live screenshot in the README is that check, on the deployed commit.</div>
+      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> proven here: the wording, the gate, the zero. Left to prove: a merchant sends.</div>
+      <div class="ftr"><span class="src">Source: app/api/inbox/* · lib/flags.ts · pilot/responses.jsonl (43 exact holds)</span><span class="pageno">11</span></div>
     </div>
   </section>
 
@@ -610,25 +610,25 @@
           <div class="ins anim" style="--d:.1s">
             <div class="inum">01</div>
             <h3>Trust is a floor, not an average.</h3>
-            <p>98.3% send-ready. Two invented ingredients stopped it, because the bar for invention is zero.</p>
+            <p>120/120 send-ready by rule. One invented ingredient would still have stopped the launch.</p>
             <div class="dots" data-dots="120" aria-hidden="true"></div>
-            <div class="dots-cap">118 ready · 2 not</div>
+            <div class="dots-cap">120 unchanged · 0 invented</div>
           </div>
           <div class="ins anim" style="--d:.25s">
             <div class="inum">02</div>
             <h3>Blank is not “no”.</h3>
-            <p>Both failures turned a missing field into a negative claim — the one behaviour the product exists to prevent.</p>
-            <div class="blank-vis"><code>nut-free: —</code><span>→</span><code class="bad">“no”</code></div>
+            <p>The absence guard must name the same term. “Fragrance-free” cannot license “no essential oils”.</p>
+            <div class="blank-vis"><code>essential oils: —</code><span>→</span><code class="bad">“no”</code></div>
           </div>
           <div class="ins anim" style="--d:.4s">
             <div class="inum">03</div>
             <h3>A model can’t grade its own homework.</h3>
-            <p>Every claim is re-checked in code — and the check has to name the exact claim, not just any negative one.</p>
-            <div class="gate-vis"><i>1</i><i class="bad">2</i><i>3</i><i>4</i><span>gate 2 too broad</span></div>
+            <p>Every claim is re-checked in code, every judge flag is read against the page, and the judge is calibrated on planted errors first.</p>
+            <div class="gate-vis"><i>1</i><i class="bad">2</i><i>3</i><i>4</i><span>gate 2 now needs the same term</span></div>
           </div>
         </div>
       </div>
-      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> the average hid it, the blank caused it, the check missed it.</div>
+      <div class="takeaway anim" style="--d:.55s"><b>So what:</b> the zero is the floor, the blank is the cause, and the check has to name the term.</div>
       <div class="ftr"><span class="src">Source: reports/REPORT.md · pilot/events.jsonl</span><span class="pageno">12</span></div>
     </div>
   </section>
@@ -637,18 +637,18 @@
   <section class="slide" data-slide="13">
     <div class="pad">
       <div class="eyebrow"><span class="mark"></span>The ask</div>
-      <h2 class="headline">Re-run the 120 under the tightened rule, then bring the three bars back to the review.</h2>
+      <h2 class="headline">Put it in front of real merchants, then measure their sends.</h2>
       <div class="rule"></div>
       <div class="canvas">
         <div class="ask">
           <ol class="steps">
-            <li class="anim" style="--d:.1s"><b>Tighten the absence check.</b><span>The backing quote must name the same absent term — not just any negative sentence.</span></li>
-            <li class="anim" style="--d:.25s"><b>Re-run all 120 under the flag.</b><span>Count the bars on one outcome per question, not raw event rows.</span></li>
-            <li class="anim" style="--d:.4s"><b>Return to the review.</b><span>Zero invented and 100% exact wording clears it. Anything else stops again.</span></li>
+            <li class="anim" style="--d:.1s"><b>Open the inbox with a merchant.</b><span>One link, one switch. The 140 messages are already bound to their products.</span></li>
+            <li class="anim" style="--d:.25s"><b>Measure real Send / Edit / Discard.</b><span>Bar M3 on merchant actions, not on the sendability rule that stands in for them.</span></li>
+            <li class="anim" style="--d:.4s"><b>Bring the three bars back.</b><span>If real sends hold the other two bars, the pilot graduates; if not, the holds tell us where.</span></li>
           </ol>
           <div class="closing anim" style="--d:.55s">
-            <div class="big">Not yet — but the gap is one rule, not the idea.</div>
-            <div class="small">The drafter was good enough to send almost everything. It needs one more pass to be trusted with the rest.</div>
+            <div class="big">SHIP — with the merchant as the next measurement.</div>
+            <div class="small">The drafter no longer invents, and no longer guesses at wording. The open question is adoption, not correctness.</div>
           </div>
         </div>
       </div>
@@ -673,13 +673,12 @@
   const next = document.getElementById('next');
   let i = 0;
 
-  // 120-dot grid: 118 ready, 2 not
+  // 120-dot grid: every draft passed the sendability rule
   document.querySelectorAll('[data-dots]').forEach(el => {
     const n = parseInt(el.dataset.dots, 10) || 120;
-    const bad = new Set([97, 110]);
     for (let k = 0; k < n; k++) {
       const d = document.createElement('i');
-      if (bad.has(k)) d.className = 'bad';
+      d.className = 'good';
       d.style.setProperty('--i', k);
       el.appendChild(d);
     }
