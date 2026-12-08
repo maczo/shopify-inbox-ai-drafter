@@ -10,7 +10,7 @@ No invented prices, no invented policies, no guesses dressed up as answers.
 
 ## Live check: a question the page can't answer
 
-![The live page flagging Q-123 with a holding reply](docs/live-inbox-flagged-reply.jpg)
+![The live page flagging Q-123 with a holding reply](docs/live-inbox-flagged-reply.png)
 
 Held-out question **Q-123** (DSP-022, Whipped Shea Body Butter), from the
 20-question held-out set:
@@ -23,7 +23,9 @@ so the drafter flags the message instead of answering it. The reply is the
 approved holding sentence, word for word, and the merchant note says what the
 page does and does not state.
 
-The screenshot is the live deployment, not a mockup.
+The screenshot is the live deployment of commit `1a6a1db` on 8 December 2026,
+not a mockup. The same deployment returns 200 on `/` and 503 with no draft for
+`storeId: "some-other-store"`.
 
 ## Ship or stop
 

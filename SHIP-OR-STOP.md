@@ -81,6 +81,9 @@ next measurement, not a defect in this one.
 
 ## Evidence
 
+- Live deployment `1a6a1db`, checked 8 December 2026: `/` returns 200, Q-123
+  returns the exact hold in the browser, and `some-other-store` returns 503 with
+  no draft. The screenshot is [`docs/live-inbox-flagged-reply.png`](docs/live-inbox-flagged-reply.png).
 - [`reports/REPORT.md`](reports/REPORT.md), [`reports/ledger.csv`](reports/ledger.csv)
 - [`pilot/events.jsonl`](pilot/events.jsonl), [`pilot/verification.txt`](pilot/verification.txt)
 - [`data/questions.json`](data/questions.json), [`data/golden.json`](data/golden.json)

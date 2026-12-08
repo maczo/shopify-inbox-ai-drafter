@@ -384,8 +384,8 @@
       <div class="canvas built">
         <figure class="shot anim" style="--d:.1s">
           <div class="shot-bar"><i></i><i></i><i></i><span>shopify-inbox-ai-drafter.vercel.app</span></div>
-          <img src="docs/live-inbox-flagged-reply.jpg" alt="The live merchant page showing Q-123 flagged with the approved holding sentence." />
-          <figcaption>Q-123, 30 November deployment: the approved sentence, no answer invented.</figcaption>
+          <img src="docs/live-inbox-flagged-reply.png" alt="The live merchant page showing Q-123 flagged with the approved holding sentence." />
+          <figcaption>Q-123, 8 December deployment of 1a6a1db: the approved sentence, no answer invented.</figcaption>
         </figure>
         <ol class="flow">
           <li class="anim" style="--d:.25s"><b>One page in context.</b><span>The message plus the page for the product on its own CSV row. No catalogue, no policy doc, no detection.</span></li>
@@ -581,21 +581,21 @@
       <div class="rule"></div>
       <div class="canvas live">
         <div class="anim" style="--d:.1s">
-          <div class="panel-h">The switch · checked in code</div>
-          <div class="check"><code>flag off or unknown</code><span class="no">503 · no event</span></div>
-          <div class="check"><code>flag on · pilot store</code><span class="ok">draft or hold</span></div>
-          <div class="check"><code>checked again on Send</code><span class="no">503 · no change</span></div>
+          <div class="panel-h">The switch · live and in code, 8 December</div>
+          <div class="check"><code>other store</code><span class="no">503 · live, no draft</span></div>
+          <div class="check"><code>pilot store · Q-123</code><span class="ok">200 · live hold</span></div>
+          <div class="check"><code>checked again on Send</code><span class="no">503 · in code, no change</span></div>
           <p style="font-size:.62em;color:var(--muted);line-height:1.45;margin-top:.6em">Server-side in the draft route and the action route. Hiding the UI is not the gate; a PostHog outage cannot unlock it.</p>
         </div>
         <div class="sentence anim" style="--d:.25s">
           <div class="panel-h">The reply · 21 words · exact character match</div>
           <blockquote>“Thanks for asking. I don't want to guess on this, so I'll check with the shop and get back to you.”</blockquote>
-          <div class="who">43 of 43 unanswerable rows · Q-123 · DSP-022 · nemotron-3.5-super-vl:free</div>
+          <div class="who">Live Q-123 · DSP-022 · nemotron-3.5-super-vl:free<br />Pilot: 43 of 43 unanswerable rows, exact</div>
         </div>
       </div>
-      <div class="caveat anim" style="--d:.4s"><b>Re-checked at deploy:</b> <code>GET /</code> returns 200, Q-123 shows the sentence in the browser, and another store gets <b>503</b> with no draft. The live screenshot in the README is that check, on the deployed commit.</div>
+      <div class="caveat anim" style="--d:.4s"><b>Re-checked on the deployed commit, 8 December:</b> <code>GET /</code> returns 200, Q-123 shows the sentence in the browser, and another store gets <b>503</b> with no draft. The live screenshot in the README is that check, on commit <code>1a6a1db</code>.</div>
       <div class="takeaway anim" style="--d:.55s"><b>So what:</b> proven here: the wording, the gate, the zero. Left to prove: a merchant sends.</div>
-      <div class="ftr"><span class="src">Source: app/api/inbox/* · lib/flags.ts · pilot/responses.jsonl (43 exact holds)</span><span class="pageno">11</span></div>
+      <div class="ftr"><span class="src">Source: live checks 8 Dec 2026 · commit 1a6a1db · app/api/inbox/* · pilot/responses.jsonl (43 exact holds)</span><span class="pageno">11</span></div>
     </div>
   </section>
 
